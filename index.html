@@ -4,108 +4,249 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Thang Nguyen</title>
-  <meta name="description" content="Thang Nguyen — undergraduate researcher in macroeconomics and private equity. Fulbright University Vietnam · Ochna Research.">
+  <meta name="description" content="Thang Nguyen studies how the state of the economy shapes the choices of households and investors. Economics, Fulbright University Vietnam. Macro-finance, regime-switching models, and housing.">
   <link rel="stylesheet" href="assets/css/site.css">
 </head>
-<body>
+<body class="home">
 <header class="site">
   <div class="inner">
     <a class="wordmark" href="./">Thang Nguyen</a>
     <nav>
       <a href="research.html">Research</a>
       <a href="wip.html">Work in Progress</a>
-      <a href="notes.html">Investment Notes</a>
       <a href="blog/">Blog</a>
       <a href="cv.html">CV</a>
     </nav>
   </div>
 </header>
 
-<main class="wrap">
-  <section class="bio-row">
-    <div>
-      <h1>Thang Nguyen</h1>
-      <p class="affil">Fulbright University Vietnam · Ochna Research</p>
-      <p>
-        I am an undergraduate at Fulbright University Vietnam and a self-employed research analyst at
-        Ochna Research. My work sits at the intersection of macroeconomics and private
-        capital: I am interested in how monetary policy, capital flows, and financial
-        frictions shape investment in emerging markets—with a particular focus on
-        Vietnam and Southeast Asia.
-      </p>
-      <p> 
-        My full name in Vietnamese is Nguyễn Chí Thắng. In Sino-Vietnamese hanzi, it is 阮志勝 or simplified form 阮志胜.
-      </p>
-      <p>
-        On this site you'll find my <a href="research.html">research</a>,
-        ongoing <a href="wip.html">work in progress</a>, selected
-        <a href="notes.html">investment memos</a>, and a small
-        <a href="blog/">blog</a> on macro and markets.
-      </p>
-
-      <ul class="contact">
-        <li><span class="label">Personal</span> <a href="mailto:thang.c.ngn@gmail.com">thang.c.ngn@gmail.com</a></li>
-        <li><span class="label">Academic</span> <a href="mailto:thang.nguyen.240184@student.fulbright.edu.vn">thang.nguyen.240184@student.fulbright.edu.vn</a></li>
-        <li><span class="label">Professional</span> <a href="mailto:thang.nguyen@ochnaresearch.work">thang.nguyen@ochnaresearch.work</a></li>
-        <li><span class="label">SSRN</span> <a href="#">author page</a></li>
-        <li><span class="label">GitHub</span> <a href="https://github.com/atashaj1me">github.com/atashaj1me</a></li>
-        <li><span class="label">LinkedIn</span> <a href="https://www.linkedin.com/in/thangchinguyen/">linkedin.com/in/thangchinguyen/</a></li>
-      </ul>
+<main>
+  <section class="band hero-band">
+    <div class="hero">
+      <div>
+        <h1>Thang Nguyen <span>· Economics undergraduate, Fulbright University Vietnam</span></h1>
+        <p class="thesis">I study how the state of the economy shapes what households and investors do.</p>
+        <p class="bio">
+          Economies move between calm, turbulence, and bust, and the same person chooses differently in each.
+          My two latest papers put numbers on that idea. One finds the regimes of the US stock market. The other
+          follows households as they rent, buy, refinance, and default. I am also a self-employed research
+          analyst at Ochna Research in Ho Chi Minh City.
+        </p>
+        <p class="actions">
+          <a class="button" href="cv.html">See my CV</a>
+          <a href="mailto:thang.c.ngn@gmail.com">Email me</a>
+          <a href="https://github.com/atashaj1me">GitHub</a>
+          <a href="https://www.linkedin.com/in/thangchinguyen/">LinkedIn</a>
+        </p>
+      </div>
+      <img src="assets/img/portrait.jpg" width="640" height="800" alt="Portrait of Thang Nguyen">
     </div>
-    <img class="headshot" src="assets/img/headshot.jpg" alt="Portrait of Thang Nguyen" onerror="this.style.visibility='hidden'">
   </section>
 
-  <h2>Featured</h2>
-  <div class="paper featured">
-    <span class="title">Land-use Right and the Macroeconomy: A DSGE Approach for Vietnam and China</span>
-    <span class="meta">Working paper · 2026 · (in progress)</span>
-    <p class="abstract">
-      This paper focus on how land-use right, not land, as land is nominally state-owned in Viet Nam and China, play the key role in the macroeconomy as a source of goverment revenues and asset class in the real estate markets. This is a DSGE model inspired by Cochrane (2023)'s "Fiscal Theory of the Price Level," where I treat "land," sovereign bonds, and money supply (via seigniorage) as the goverment's liabilities.
-    </p>
-    <span class="links">
-      <a href="#">[PDF]</a>
-      <a href="#">[BibTeX]</a>
-      <a href="#">[SSRN]</a>
-    </span>
-  </div>
+  <section aria-labelledby="regimes-title">
+    <figure class="market">
+      <div class="events" aria-hidden="true">
+        <span style="left:11.4%">2008<span class="long" style="position:static"> crisis</span></span>
+        <span style="left:67.8%">Covid<span class="long" style="position:static">-19</span></span>
+        <span style="left:79.6%">2022<span class="long" style="position:static"> bear market</span></span>
+      </div>
+      <div class="plot" id="plot" role="img" aria-label="Monthly S&amp;P 500 returns from February 2006 to November 2026, shaded by the most likely regime. Turbulence covers September 2007 to March 2009, February to April 2020, and October 2021 to June 2023, with three short spells in 2011, 2020, and 2021.">
+        <span class="tick" data-v="10">+10%</span>
+        <span class="tick" data-v="-10">−10%</span>
+        <span class="long" style="left:34.8%">Near-zero rates</span>
+        <span class="long" style="left:56%">Ordinary expansion</span>
+        <div class="cursor" id="cursor"></div>
+      </div>
+      <div class="years" aria-hidden="true">
+        <span style="left:9.2%">2008</span><span style="left:28.4%">2012</span><span style="left:47.6%">2016</span><span style="left:66.8%">2020</span><span style="left:86%">2024</span>
+      </div>
+      <figcaption>
+        <label for="month">Pick a month</label>
+        <input id="month" type="range" min="0" max="249" value="32">
+        <output id="readout" for="month"></output>
+      </figcaption>
+    </figure>
 
-  <h2>Reading list &amp; influences</h2>
-  <div class="reading">
-    <h3>Macroeconomics (school: Neoclassical)</h3>
-    <ul>
-      <li><cite>Cochrane, J. H. (2023). The Fiscal Theory of the Price Level. Princeton University Press.</cite></li>
-      <li><cite>Ljungqvist, L., & Sargent, T. J. (2018). Recursive macroeconomic theory. MIT press.</cite></li>
-      <li><cite>Wickens, M. (2011). Macroeconomic theory: a dynamic general equilibrium approach. Princeton University Press.</cite></li>
+    <div class="band">
+      <div class="regimes">
+        <div>
+          <h2 id="regimes-title">The stock market spends about one month in five in turbulence</h2>
+          <p>
+            The model sees only three series: monthly S&amp;P 500 returns, the one-year Treasury yield, and core
+            inflation. Nobody tells it when a crisis happened. It still places 2008, Covid-19, and 2022 in the
+            same turbulent regime, where stocks lose money on average and swing almost twice as much.
+          </p>
+          <p>
+            <strong>For an investor,</strong> the lesson is to react rather than predict. The model recognizes
+            turbulence within a month of its start, but one month before each episode it gave turbulence a
+            probability of 9% or less.
+          </p>
+          <p class="source">
+            <cite>An Essay on Regime-Switching Models: Methods and Applications for Analysis of the US Stock Market</cite>,
+            with Nguyen Mai Anh. Working draft, December 2026.
+          </p>
+        </div>
+        <div>
+          <table>
+            <thead>
+              <tr><th scope="col"><span hidden>Measure</span></th><th scope="col" style="--c:var(--sage)">Near-zero rates</th><th scope="col" style="--c:var(--leaf)">Ordinary expansion</th><th scope="col" style="--c:var(--crimson)">Turbulence</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Average stock return, per month</th><td>+1.84%</td><td>+0.82%</td><td class="bad">−1.45%</td></tr>
+              <tr><th scope="row">Volatility, per month</th><td>3.4%</td><td>3.5%</td><td class="bad">6.5%</td></tr>
+              <tr><th scope="row">One-year Treasury yield</th><td>0.35%</td><td>2.78%</td><td>2.08%</td></tr>
+              <tr><th scope="row">Share of months in the long run</th><td>31%</td><td>50%</td><td>19%</td></tr>
+            </tbody>
+          </table>
+          <div class="equation">
+            <math display="block" aria-label="z t equals mu of regime s t plus Phi of regime s t times z t minus 1 plus epsilon t">
+              <msub><mi>z</mi><mi>t</mi></msub><mo>=</mo>
+              <msub><mi>μ</mi><msub><mi>s</mi><mi>t</mi></msub></msub><mo>+</mo>
+              <msub><mi mathvariant="normal">Φ</mi><msub><mi>s</mi><mi>t</mi></msub></msub><msub><mi>z</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo>
+              <msub><mi>ε</mi><mi>t</mi></msub><mo>,</mo><mspace width="1em"/>
+              <msub><mi>ε</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mi>t</mi></msub><mo>∼</mo><mi>N</mi><mo stretchy="false">(</mo><mn>0</mn><mo>,</mo><msub><mi mathvariant="normal">Σ</mi><msub><mi>s</mi><mi>t</mi></msub></msub><mo stretchy="false">)</mo>
+            </math>
+          </div>
+          <p class="source">The hidden regime follows a three-state Markov chain. Estimated on 250 months with the Hamilton filter, the Kim smoother, and the EM algorithm.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band housing">
+    <div class="split">
+      <figure>
+        <svg id="bust" role="img" aria-label="Share of mortgage holders by year. Underwater: 20, 58, 73, and 73 percent in the four bust years, then falling to 12 percent. Able to refinance without cash: 72, 27, 19, and 25 percent, then rising to 82 percent. Defaulting in the year: about 4, 4, 15, and 17 percent in the bust."></svg>
+        <figcaption>
+          Share of mortgage holders each year. <strong style="color:var(--crimson)">Pale bars</strong> are underwater, meaning
+          that selling the house would not repay the loan. <strong style="color:var(--crimson)">Solid bars</strong> default that year.
+          The <strong style="color:var(--green)">green line</strong> can refinance without adding cash.
+          Simulation of a simplified version of the model, not an estimate.
+        </figcaption>
+      </figure>
+      <div>
+        <h2>In a housing bust, far more households are underwater than default</h2>
+        <p>
+          After four years of falling prices, real house prices end 26% below normal and about 73% of mortgage
+          holders are underwater. Only 17% default that year. Many of the others wait, because they expect the
+          bust to end.
+        </p>
+        <p>
+          <strong>For policy,</strong> the same fall in prices does two things at once. It pushes some
+          households toward default and leaves others unable to refinance without adding cash, so a cut in
+          mortgage rates reaches fewer of the people it is meant to help.
+        </p>
+        <p class="source"><cite>A Model of Households’ Housing Choice</cite>. Working draft, December 2026.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band about">
+    <div class="split">
+      <div>
+        <h2>Who I am</h2>
+        <p>
+          My full name is Nguyễn Chí Thắng, written <span class="han" lang="zh-Hant">阮志勝</span> in Sino-Vietnamese
+          characters, or <span class="han" lang="zh-Hans">阮志胜</span> in simplified form. I came to economics by way
+          of management information systems and a year and a half at New Energy Nexus Vietnam, where I rebuilt the
+          database and analyzed climate-tech funding.
+        </p>
+        <p>
+          That path shapes how I work. I derive the model, write the code that solves or estimates it, and test the
+          code before I trust the result. When the data cannot settle a question, I say so.
+        </p>
+        <p>
+          My macroeconomics is neoclassical and my political economy is institutionalist. Vietnam and China call for
+          both: land is nominally owned by the state, yet land-use rights serve as collateral, public revenue, and an
+          asset class.
+        </p>
+        <p>
+          Next, I want to close the loop: how households’ choices move house prices, and how prices then change what
+          households believe and do.
+        </p>
+      </div>
+      <figure class="idiom">
+        <span class="han" lang="zh-Hant">安居<br>樂業</span>
+        <p><em lang="vi">An cư lạc nghiệp:</em> to live in peace and work happily.</p>
+        <p>This idiom opens my housing paper, which starts from its logic: a secure home is a precondition for a stable life, and for a stable economy.</p>
+      </figure>
+    </div>
+    <div class="expertise">
+      <div><h3>Research areas</h3><p>Macro-finance, household finance and housing, asset pricing, political economy of Vietnam and China</p></div>
+      <div><h3>Methods</h3><p>Regime-switching and time-series models, life-cycle and DSGE models, stochastic optimization, portfolio optimization, agent-based modeling</p></div>
+      <div><h3>Tools</h3><p>Python, MATLAB, SQL, C#, LaTeX, Excel</p></div>
+    </div>
+  </section>
+
+  <section class="band">
+    <h2>Other work</h2>
+    <ul class="work">
+      <li>
+        <div>
+          <h3>Land-use Right and the Macroeconomy: A DSGE Approach for Vietnam and China</h3>
+          <p>How land-use rights shape the macroeconomy, both as a source of government revenue and as an asset class. The model builds on Cochrane’s <cite>Fiscal Theory of the Price Level</cite> and treats land, sovereign bonds, and money as liabilities of the government.</p>
+        </div>
+        <div class="side">Paper in progress<br><a href="wip.html">Details</a></div>
+      </li>
+      <li>
+        <div>
+          <h3>AssetLover</h3>
+          <p>A research system for macroeconomics in which seven language-model agents work together.</p>
+        </div>
+        <div class="side">Software<br><a href="https://github.com/atashaj1me/assetlover">Code</a></div>
+      </li>
+      <li>
+        <div>
+          <h3>The Political Economy of China’s Contemporary Banking Sector</h3>
+          <p>How the party-state directs banks through regulation, ownership, and personnel, and why the resulting frictions are an equilibrium rather than a failure. With Le Thien Ha Ngan.</p>
+        </div>
+        <div class="side">Coursework, spring 2026<br><a href="assets/pdf/political_economy_contemporary_china_banking_sector.pdf">Paper</a><a href="assets/pdf/political_economy_contemporary_china_banking_sector_presentation.pdf">Slides</a></div>
+      </li>
+      <li>
+        <div>
+          <h3>Vietnam’s Risk of a Middle-Income Trap: The Role of Child-Rearing Costs</h3>
+          <p>An overlapping-generations model of an aging economy that must find a new source of growth.</p>
+        </div>
+        <div class="side">Coursework, spring 2026<br><a href="assets/pdf/vietnam_risk_of_middle_income_trap.pdf">Paper</a></div>
+      </li>
     </ul>
-    <h3>Asset pricing</h3>
-    <ul>
-      <li><cite>Cochrane, J. H. (2009). Asset pricing: Revised edition. Princeton University Press.</cite></li>
-      <li><cite>Duffie, D. (2010). Dynamic asset pricing theory. Princeton University Press.</cite></li>
-    </ul>
-    <h3>Micro-foundations</h3>
-    <ul>
-      <li><cite>Lengwiler, Y. (2004). Microfoundations of Financial Economics: An Introduction to General Equilibrium Asset Pricing. Princeton University Press.</cite></li>
-      <li><cite>Kreps, D. M. (2013). Microeconomic foundations (Vol. 1). Princeton university press.</cite></li>
-    </ul>
-    <h3>Finance</h3>
-    <ul>
-      <li><cite>Baker, H. K., Filbeck, G., & Kiymaz, H. (Eds.). (2015). Private equity: opportunities and risks. Oxford University Press.</cite></li>
-      <li><cite>McKinsey & Company Inc., Koller, T., Goedhart, M., & Wessels, D. (2020). Valuation: measuring and managing the value of companies. John Wiley & Sons.</cite></li>
-    </ul>
-    <h3>Political Economy (school: Institutionalism)</h3>
-    <ul>
-      <li><cite>Pepinsky, T. (2014). The institutional turn in comparative authoritarianism. British Journal of Political Science, 44(3), 631-653.</cite></li>
-      <li><cite>Fewsmith, J., & Nathan, A. J. (2019). Authoritarian resilience revisited: Joseph Fewsmith with response from Andrew J. Nathan. Journal of Contemporary China, 28(116), 167-179.</cite></li>
-    </ul>
-  </div>
+    <p class="source"><a href="research.html">All research</a></p>
+  </section>
+
+  <section class="band" style="background:var(--paper)">
+    <h2>Reading and influences</h2>
+    <div class="shelf">
+      <div><h3>Macroeconomics</h3><ul>
+        <li>Cochrane (2023), <cite>The Fiscal Theory of the Price Level</cite></li>
+        <li>Ljungqvist and Sargent (2018), <cite>Recursive Macroeconomic Theory</cite></li>
+        <li>Wickens (2011), <cite>Macroeconomic Theory: A Dynamic General Equilibrium Approach</cite></li></ul></div>
+      <div><h3>Asset pricing</h3><ul>
+        <li>Cochrane (2009), <cite>Asset Pricing</cite></li>
+        <li>Duffie (2010), <cite>Dynamic Asset Pricing Theory</cite></li></ul></div>
+      <div><h3>Microfoundations</h3><ul>
+        <li>Lengwiler (2004), <cite>Microfoundations of Financial Economics</cite></li>
+        <li>Kreps (2013), <cite>Microeconomic Foundations</cite>, vol. 1</li></ul></div>
+      <div><h3>Finance</h3><ul>
+        <li>Baker, Filbeck, and Kiymaz, eds. (2015), <cite>Private Equity: Opportunities and Risks</cite></li>
+        <li>Koller, Goedhart, and Wessels (2020), <cite>Valuation</cite></li></ul></div>
+      <div><h3>Political economy</h3><ul>
+        <li>Pepinsky (2014), <cite>The Institutional Turn in Comparative Authoritarianism</cite></li>
+        <li>Fewsmith and Nathan (2019), <cite>Authoritarian Resilience Revisited</cite></li></ul></div>
+    </div>
+  </section>
 </main>
 
 <footer class="site">
   <div class="inner">
-    <span>&copy; <span id="yr">2026</span> Thang Nguyen</span>
-    <span>Last updated 2026-05-20</span>
+    <dl>
+      <dt>Personal</dt><dd><a href="mailto:thang.c.ngn@gmail.com">thang.c.ngn@gmail.com</a></dd>
+      <dt>Academic</dt><dd><a href="mailto:thang.nguyen.240184@student.fulbright.edu.vn">thang.nguyen.240184@student.fulbright.edu.vn</a></dd>
+      <dt>Professional</dt><dd><a href="mailto:thang.nguyen@ochnaresearch.work">thang.nguyen@ochnaresearch.work</a></dd>
+    </dl>
+    <div class="end">© <span id="yr">2026</span> Thang Nguyen<br>Last updated 2026-12-23</div>
   </div>
 </footer>
 <script>document.getElementById('yr').textContent = new Date().getFullYear();</script>
+<script src="assets/js/home.js"></script>
 </body>
 </html>
