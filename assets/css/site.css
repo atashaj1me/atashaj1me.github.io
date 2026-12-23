@@ -350,6 +350,12 @@ math { font-family: "STIX Two Math Subset", "STIX Two Math", math; font-size: 1.
 .theory > h4 { grid-column: 1 / -1; font-family: var(--font-serif); font-size: 1.35rem; font-weight: 600; }
 .theory .lab h4 { font-size: 0.95rem; font-weight: 600; margin: 1rem 0 0.3rem; }
 #penalty { height: 298px; margin-bottom: 0.75rem; }
+#table { height: 158px; margin: 0.75rem 0 1.25rem; }
+#fan { height: 170px; margin: 0.75rem 0; }
+#bells { height: 304px; margin-bottom: 0.75rem; }
+#history { height: 100px; }
+#hill { height: 170px; margin-bottom: 0.75rem; }
+#peaks { height: 270px; margin-bottom: 0.75rem; }
 #timing { height: 446px; margin-bottom: 0.75rem; }
 #gates { height: 280px; margin-bottom: 1rem; }
 #doors { height: 284px; }
@@ -369,6 +375,7 @@ math { font-family: "STIX Two Math Subset", "STIX Two Math", math; font-size: 1.
 .shares p { margin: 0; padding-top: 0.4rem; border-top: 8px solid var(--z); font-size: 0.9rem; line-height: 1.4; }
 .shares b { font-size: 1.35rem; font-weight: 600; margin-right: 0.3rem; }
 .shares span { display: block; color: var(--meta); }
+.shares i { font-style: normal; white-space: nowrap; }
 
 .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 1.5rem; }
 #contract { height: 192px; margin-bottom: 0.6rem; }

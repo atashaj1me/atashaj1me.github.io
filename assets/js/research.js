@@ -505,6 +505,156 @@
     return shown < MONTHS;
   });
 
+  // How the model is built, in four pictures.
+  const SHORT = { 1: 'Near-zero', 2: 'Ordinary', 3: 'Turbulence' };
+  const NUMBERS = [1, 2, 3], bold2 = `${middle} class="strong"`;
+  // One step of the chain: the odds of each regime a month later, P transposed times the odds (Lemma 2.1).
+  const ROWS = NUMBERS.map(n => { const sum = NEXT[n].reduce((a, b) => a + b); return NEXT[n].map(p => p / sum); });
+  const month = odds => [0, 1, 2].map(j => odds.reduce((sum, share, i) => sum + share * ROWS[i][j], 0));
+
+  // 1. The chain and its forecast (Lemma 2.1, Proposition 2.1, Table 7).
+  const drawJump = () => {
+    const start = +chosen('start'), ahead = Math.round($('ahead').value), LAST = 60;
+    const paths = [[0, 1, 2].map(j => +(j === start - 1))];
+    while (paths.length <= LAST) paths.push(month(paths[paths.length - 1]));
+    $('ahead-out').textContent = ahead;
+    $('fan-shares').innerHTML = NUMBERS.map(n => `<p style="--z:var(--${COLORS[n]})"><b>${Math.round(paths[ahead][n - 1] * 100)}%</b> <i>${SHORT[n]}</i><span>long run ${Math.round(LONG_RUN[n - 1] * 100)}%</span></p>`).join('');
+    const table = $('table'), W = table.clientWidth, fan = $('fan'), H = fan.clientHeight;
+    if (!W) return;
+    const left = W > 420 ? 150 : 96, cell = (W - left) / 3, bold = `${middle} class="strong"`;
+    table.innerHTML = text(0, 14, 'This month', 'class="quiet"') + text(W, 14, 'Next month', 'text-anchor="end" class="quiet"') +
+      NUMBERS.map(n => text(left + cell * (n - 0.5), 34, SHORT[n], W > 300 ? middle : `${middle} class="tiny"`)).join('') +
+      NUMBERS.map(from => {
+        const y = 44 + (from - 1) * 38;
+        return `<rect y="${y + 4}" width="6" height="26" fill="var(--${COLORS[from]})"/>` + text(14, y + 22, W > 420 && from < 3 ? NAMES[from].replace(' expansion', '') : SHORT[from], from === start ? 'class="strong"' : '') +
+          NUMBERS.map(to => {
+            const p = NEXT[from][to - 1], x = left + cell * (to - 1);
+            return `<rect x="${x + 1}" y="${y}" width="${cell - 2}" height="34" fill="var(--${COLORS[to]})" fill-opacity="${0.12 + 0.88 * p}"/>` + text(x + cell / 2, y + 22, Math.round(p * 100) + '%', p > 0.5 && to > 1 ? `${middle} class="strong light"` : bold);
+          }).join('') + (from === start ? `<rect x="${left}" y="${y - 1}" width="${cell * 3}" height="36" fill="none" stroke="var(--ink)" stroke-width="2"/>` : '');
+      }).join('');
+    // Shares of the three regimes, stacked, with the future after the chosen month in pale.
+    const base = H - 24, x = t => t / LAST * W, y = v => 4 + (1 - v) * (base - 4);
+    const layer = (n, from, to) => {
+      const below = p => p.slice(n).reduce((a, b) => a + b, 0), slice = paths.map((p, t) => [t, p]).slice(from, to + 1);
+      return `<path d="M${slice.map(([t, p]) => `${x(t)} ${y(below(p) + p[n - 1])}`).join('L')}L${[...slice].reverse().map(([t, p]) => `${x(t)} ${y(below(p))}`).join('L')}Z" fill="var(--${COLORS[n]})"/>`;
+    };
+    fan.innerHTML = `<g fill-opacity=".3">${NUMBERS.map(n => layer(n, ahead, LAST)).join('')}</g>` + NUMBERS.map(n => layer(n, 0, ahead)).join('') +
+      `<line x1="${x(ahead)}" x2="${x(ahead)}" y1="0" y2="${base}" stroke="var(--ink)" stroke-width="2"/>` +
+      [0, 12, 24, 36, 48, 60].map(t => text(x(t), H - 6, t ? (W > 420 ? `${t} months` : t) : 'Now', `text-anchor="${t === 0 ? 'start' : t === LAST ? 'end' : 'middle'}" class="quiet"`)).join('');
+  };
+  onInput('jump-lab', drawJump);
+  new ResizeObserver(drawJump).observe($('fan'));
+  onPlay('play-ahead', 'jump-lab', t => {
+    $('ahead').value = Math.min(60, t * 10);
+    drawJump();
+    return +$('ahead').value < 60;
+  });
+
+  // 2. One step of the Hamilton filter (Lemma 3.1, Propositions 3.2 and 3.3), for stock returns alone.
+  const MEAN = [1.838, 0.82, -1.45], SPREAD = [3.437, 3.458, 6.536]; // Table 5
+  const density = (z, j, spread = SPREAD) => Math.exp(-0.5 * ((z - MEAN[j]) / spread[j]) ** 2) / spread[j] / Math.sqrt(2 * Math.PI);
+  const see = (z, before, spread) => {
+    const joint = before.map((odds, j) => odds * density(z, j, spread)), likelihood = joint[0] + joint[1] + joint[2];
+    return { likelihood, after: joint.map(v => v / likelihood) };
+  };
+  const signed = v => (v < 0 ? '−' : v > 0 ? '+' : '') + Math.abs(v) + '%';
+  const odds = share => share < 0.01 ? 'under 1%' : share > 0.99 ? 'over 99%' : Math.round(share * 100) + '%';
+  const drawOdds = () => {
+    const z = Math.round($('seen').value), before = ROWS[chosen('last') - 1], { after } = see(z, before), svg = $('bells'), W = svg.clientWidth;
+    $('seen-out').textContent = signed(z);
+    $('odds-reading').textContent = (odds(before[2]) === odds(after[2]) ? `The odds of turbulence stay ${/^\d/.test(odds(after[2])) ? 'at ' : ''}${odds(after[2])}. ` : `The odds of turbulence go from ${odds(before[2])} to ${odds(after[2])}. `) +
+      (density(z, 2) > 8 * density(z, 1) ? 'A return like this is rare in calm times, but not in turbulence.' : density(z, 2) > 1.4 * density(z, 1) ? 'A return like this fits turbulence a little better.' : density(z, 2) < density(z, 1) / 1.4 ? 'A return like this fits calm times better.' : 'A return like this says little about the regime.');
+    if (!W) return;
+    const FROM = -22, TO = 14, base = 170, x = v => (v - FROM) / (TO - FROM) * W, y = v => base - v / 0.125 * (base - 26);
+    const curve = j => Array.from({ length: 73 }, (_, k) => FROM + k / 2).map(v => `${x(v)},${y(density(v, j))}`).join(' ');
+    const bar = (top, label, shares) => {
+      let from = 0;
+      return text(0, top - 7, label, 'class="strong"') + shares.map((share, j) => { const at = from; from += share * W; return `<rect x="${at}" y="${top}" width="${share * W}" height="24" fill="var(--${COLORS[j + 1]})"/>` + (share * W > 44 ? text(at + share * W / 2, top + 17, Math.round(share * 100) + '%', `${middle} class="strong${j ? ' light' : ''}"`) : ''); }).join('');
+    };
+    svg.innerHTML = [2, 0, 1].map(j => `<polygon points="${x(FROM)},${base} ${curve(j)} ${x(TO)},${base}" fill="var(--${COLORS[j + 1]})" fill-opacity=".22"/><polyline points="${curve(j)}" fill="none" stroke="var(--${COLORS[j + 1]})" stroke-width="2.5"/>`).join('') +
+      `<line x1="${x(z)}" x2="${x(z)}" y1="22" y2="${base}" stroke="var(--ink)" stroke-width="2"/>` + [0, 1, 2].map(j => `<circle cx="${x(z)}" cy="${y(density(z, j))}" r="5" fill="var(--${COLORS[j + 1]})" stroke="var(--ink)"/>`).join('') +
+      text(Math.min(W - 50, Math.max(50, x(z))), 14, 'What we see', bold2) + text(4, y(0.024), 'Turbulence') + text(x(5.6), y(0.09), W > 420 ? 'Calm regimes' : 'Calm') +
+      `<line x2="${W}" y1="${base}" y2="${base}" stroke="var(--ink)"/>` + [-20, -10, 0, 10].map(v => text(Math.max(19, x(v)), base + 17, signed(v), `${middle} class="quiet"`)).join('') +
+      bar(222, 'Odds before the month', before) + bar(278, 'Odds after the month', after);
+  };
+  onInput('odds-lab', drawOdds);
+  new ResizeObserver(drawOdds).observe($('bells'));
+  onPlay('play-seen', 'odds-lab', t => {
+    $('seen').value = Math.max(-20, 4 - t * 5);
+    drawOdds();
+    return +$('seen').value > -20;
+  });
+
+  // 3. The log-likelihood of all months (Corollary 3.2), as a function of one parameter.
+  const filterAll = wild => {
+    const spread = [SPREAD[0], SPREAD[1], wild], turbulent = [];
+    let before = LONG_RUN, fit = 0;
+    for (const z of RETURNS) {
+      const { likelihood, after } = see(z, before, spread);
+      fit += Math.log(likelihood);
+      turbulent.push(after[2]);
+      before = month(after);
+    }
+    return { fit, turbulent };
+  };
+  const GUESSES = Array.from({ length: 121 }, (_, k) => 2 + k / 10), FITS = GUESSES.map(guess => filterAll(guess).fit);
+  const TOP_FIT = Math.max(...FITS), BEST = GUESSES[FITS.indexOf(TOP_FIT)];
+  const drawDial = () => {
+    const guess = +$('dial').value, { fit, turbulent } = filterAll(guess), history = $('history'), W = history.clientWidth, H = history.clientHeight;
+    $('dial-out').textContent = `${guess.toFixed(1)}% a month`;
+    $('dial-reading').textContent = Math.abs(guess - BEST) < 0.35 ? `The top of the hill: at ${BEST.toFixed(1)}% this history is most likely. The full model, with all three series, puts it at 6.5%.`
+      : guess < BEST ? 'Too calm. Large crashes come as a shock, so the history looks unlikely. Turn it up.' : 'Too wild. Most turbulent months are milder than this, so the fit gets worse. Turn it down.';
+    if (!W) return;
+    const step = W / T, y = v => 6 + (12 - v) / 31 * (H - 12);
+    history.innerHTML = RETURNS.map((v, t) => {
+      const shape = `x="${t * step}" y="${y(Math.max(v, 0))}" width="${step * 0.8}" height="${Math.max(1, Math.abs(y(v) - y(0)))}"`;
+      return `<rect ${shape} fill="var(--rule)"/>` + (turbulent[t] > 0.05 ? `<rect ${shape} fill="var(--crimson)" fill-opacity="${turbulent[t].toFixed(2)}"/>` : '');
+    }).join('');
+    const hill = $('hill'), h = hill.clientHeight, base = h - 24, x = v => (v - 2) / 12 * W, LOW = Math.min(...FITS) - 2, up = v => base - (v - LOW) / (TOP_FIT - LOW) * (base - 34);
+    const line = GUESSES.map((v, k) => `${x(v)},${up(FITS[k])}`).join(' ');
+    hill.innerHTML = `<polygon points="0,${base} ${line} ${W},${base}" fill="var(--leaf)"/><polyline points="${line}" fill="none" stroke="var(--green)" stroke-width="2.5"/>` +
+      `<line x1="${x(BEST)}" x2="${x(BEST)}" y1="${up(TOP_FIT)}" y2="${base}" stroke="var(--green)" stroke-dasharray="4 4"/>` + text(x(BEST), up(TOP_FIT) - 16, `Best guess: ${BEST.toFixed(1)}%`, bold2) +
+      `<circle cx="${x(guess)}" cy="${up(fit)}" r="8" fill="var(--crimson)" stroke="#fff" stroke-width="2"/><line x2="${W}" y1="${base}" y2="${base}" stroke="var(--ink)"/>` +
+      [2, 5, 8, 11, 14].map(v => text(x(v), h - 6, v + '%', `text-anchor="${v === 2 ? 'start' : v === 14 ? 'end' : 'middle'}" class="quiet"`)).join('');
+  };
+  onInput('dial-lab', drawDial);
+  new ResizeObserver(drawDial).observe($('hill'));
+  // The search overshoots a little and comes back to the top.
+  onPlay('play-dial', 'dial-lab', t => {
+    const share = Math.min(1, t / 5);
+    $('dial').value = BEST + (2 - BEST) * Math.exp(-4 * share) * Math.cos(7 * share) * (1 - share);
+    drawDial();
+    return share < 1;
+  });
+
+  // 4. Many local maxima (Section 4.2, Table 3). Heights above 426 are the paper's, the rest is an illustration.
+  const HILLS = [422.5, 428.44, 424, 426.34, 428.8, 423.2, 427.76, 421.8, 429.3, 425, 431.55, 431.09, 424.4, 428.94, 422.6, 428.33, 425.4, 428.72, 423, 428.58, 421.5];
+  const FEW = 426.34, HIGHEST = 431.55, LANDSCAPE = Array.from({ length: 421 }, (_, k) => {
+    const at = k / 420 * HILLS.length - 0.5;
+    return Math.max(417, ...HILLS.map((height, n) => height - 14 * Math.abs(at - n) ** 1.7));
+  });
+  const climbTo = k => { while (LANDSCAPE[k + 1] > LANDSCAPE[k]) k++; while (LANDSCAPE[k - 1] > LANDSCAPE[k]) k--; return k; };
+  // Few runs miss every peak above the best of 100, and many runs find them all.
+  const CLIMBERS = Array.from({ length: 84 }, (_, n) => { const from = Math.round((n + 0.5 + 0.3 * Math.sin(n * 7)) * 5); return { from, to: climbTo(from) }; });
+  const climbers = runs => runs === 'many' ? CLIMBERS : CLIMBERS.filter(({ to }, n) => LANDSCAPE[to] < FEW + 0.1 && n % 2);
+  const drawPeaks = (share = 1) => {
+    const runs = chosen('runs'), svg = $('peaks'), W = svg.clientWidth, H = svg.clientHeight, goal = runs === 'many' ? HIGHEST : FEW;
+    $('peaks-reading').textContent = runs === 'many' ? 'The highest of 1,804 peaks is 431.6. Only 59 of the 500,000 runs reach it, about one in 8,500.' : 'The best of 100 runs stops at 426.3. It looks like the top, but 16 peaks are higher.';
+    if (!W) return;
+    const x = k => k / 420 * W, y = v => 34 + (432 - v) / 15.5 * (H - 40), peak = HILLS.indexOf(goal), flag = (peak + 0.5) / HILLS.length * W;
+    svg.innerHTML = `<path d="M0 ${H}L${LANDSCAPE.map((v, k) => `${x(k)} ${y(v)}`).join('L')}L${W} ${H}Z" fill="var(--leaf)" stroke="var(--green)" stroke-width="1.5"/>` +
+      climbers(runs).map(({ from, to }) => { const k = Math.round(from + (to - from) * share); return `<circle cx="${x(k)}" cy="${y(LANDSCAPE[k]) - 4}" r="4" fill="var(--${share === 1 && Math.abs(LANDSCAPE[to] - goal) < 0.2 ? 'crimson' : 'pine'})"/>`; }).join('') +
+      `<path d="M${W - 9} ${H}L${W - 6} 0L${W - 3} ${H}Z" fill="var(--rose)"/>` + text(W - 13, 19, 'False peak', 'text-anchor="end" class="quiet"') +
+      (share === 1 ? `<path d="M${flag} ${y(goal) - 4}V6l18 7l-18 7" fill="var(--crimson)" stroke="var(--crimson)" stroke-width="2"/>` + text(flag + (runs === 'many' ? -8 : 24), 19, runs === 'many' ? '431.6' : `Best of 100: 426.3`, `text-anchor="${runs === 'many' ? 'end' : 'start'}" class="strong"`) : '');
+  };
+  onInput('peaks-lab', () => drawPeaks());
+  new ResizeObserver(() => drawPeaks()).observe($('peaks'));
+  onPlay('play-peaks', 'peaks-lab', t => {
+    const share = Math.min(1, t / 2.5);
+    drawPeaks(share * share * (3 - 2 * share));
+    return share < 1;
+  });
+
   // ----- Middle income trap -----
   // The household's choice, equations (11) to (13). With x = rho * wage / baseline education, parents add
   // (mu * x - 1) / (1 - mu) times the baseline once x > 1 / mu, and fertility falls from n_L = 1.41 to

@@ -224,6 +224,81 @@
       <figcaption>US data, February 2006 to November 2026. Each month is shown in its most likely regime. Monthly returns were read off the paper’s Figure 3, so they are approximate. The odds in the method diagram are an illustration, and the 100-year path is a simulation with the estimated chain.</figcaption>
     </figure>
   </section>
+  <section class="band theory" aria-labelledby="build-title">
+    <h4 id="build-title">How the model is built, in four pictures</h4>
+    <figure class="lab" id="jump-lab">
+      <p class="title"><strong>1. The Markov chain: next month depends only on this month.</strong> Each row of the table says where 100 markets in one regime are a month later. Apply the table again and again, and the starting point is forgotten.</p>
+      <svg id="table" role="img" aria-label="The transition matrix. From near-zero rates: 88% stay, 5% move to ordinary expansion, 7% to turbulence. From ordinary expansion: 3%, 96%, 1%. From turbulence: 10%, 2%, 87%."></svg>
+      <div class="controls">
+        <fieldset class="tabs plain">
+          <legend>Regime at the start</legend>
+          <label class="r1"><input type="radio" name="start" value="1"> Near-zero rates</label>
+          <label class="r2"><input type="radio" name="start" value="2"> Ordinary</label>
+          <label class="r3"><input type="radio" name="start" value="3" checked> Turbulence</label>
+        </fieldset>
+        <div class="play">
+          <label for="ahead">Months ahead <output id="ahead-out" for="ahead"></output></label>
+          <button type="button" id="play-ahead">Play the months</button>
+        </div>
+        <input type="range" id="ahead" min="0" max="60" value="6">
+      </div>
+      <svg id="fan" role="img" aria-label="The share of markets in each regime over the next 60 months. Whatever the start, the shares settle at 31% near-zero rates, 50% ordinary expansion, and 19% turbulence."></svg>
+      <div class="shares" id="fan-shares" aria-live="polite"></div>
+      <figcaption>The estimated transition matrix (Table 7) and its forecast. That the shares settle whatever the start is the paper’s long-run result for the chain.</figcaption>
+    </figure>
+    <figure class="lab" id="odds-lab">
+      <p class="title"><strong>2. One month: the return updates the odds.</strong> Each regime expects its own kind of return. The chain gives the odds before the month. The better a regime fits what we then see, the more its odds rise.</p>
+      <div class="controls">
+        <fieldset class="tabs plain">
+          <legend>Regime of last month</legend>
+          <label class="r1"><input type="radio" name="last" value="1"> Near-zero rates</label>
+          <label class="r2"><input type="radio" name="last" value="2" checked> Ordinary</label>
+          <label class="r3"><input type="radio" name="last" value="3"> Turbulence</label>
+        </fieldset>
+        <div class="play">
+          <label for="seen">Stock return this month <output id="seen-out" for="seen"></output></label>
+          <button type="button" id="play-seen">Play a crash</button>
+        </div>
+        <input type="range" id="seen" min="-20" max="12" value="-12">
+      </div>
+      <svg id="bells" role="img" aria-label="Three bell curves, the returns that each regime expects. Turbulence is wide and centered below zero. The two calm regimes are narrow and almost equal. Below, the odds of the three regimes before and after the month."></svg>
+      <p class="reading" id="odds-reading" aria-live="polite"></p>
+      <figcaption>Stock returns only, with the averages and volatilities of Table 5. The paper uses returns, the Treasury yield, and inflation together, and it is the yield that tells the two calm regimes apart.</figcaption>
+    </figure>
+    <figure class="lab" id="dial-lab">
+      <p class="title"><strong>3. Maximum likelihood: turn the dial until the history surprises least.</strong> Take one guess of how wild turbulence is, run picture 2 through all 250 months, and add up how well it fits. The best guess is the top of the hill.</p>
+      <div class="controls">
+        <div class="play">
+          <label for="dial">Volatility of turbulence <output id="dial-out" for="dial"></output></label>
+          <button type="button" id="play-dial">Play the search</button>
+        </div>
+        <input type="range" id="dial" min="2" max="14" step="0.1" value="3">
+      </div>
+      <h4>Months that this guess calls turbulent, in red</h4>
+      <svg id="history" role="img" aria-label="Monthly S&amp;P 500 returns, redder where the odds of turbulence are higher for this guess."></svg>
+      <h4>How well it fits the whole history</h4>
+      <svg id="hill" role="img" aria-label="The log-likelihood for each guess of the volatility of turbulence. It is highest at about 6.8% a month."></svg>
+      <p class="reading" id="dial-reading" aria-live="polite"></p>
+      <figcaption>A small version of the model that runs in your browser: stock returns only, with every other number held at the paper’s estimate. The returns were read off the paper’s Figure 3, so they are approximate.</figcaption>
+    </figure>
+    <figure class="lab" id="peaks-lab">
+      <p class="title"><strong>4. The full model has 62 dials, and many hills.</strong> The EM algorithm always walks uphill, so each run stops at the nearest peak. To trust the highest one, we have to start again and again.</p>
+      <div class="controls">
+        <fieldset class="tabs plain">
+          <legend>Number of runs</legend>
+          <label><input type="radio" name="runs" value="few" checked> 100 runs</label>
+          <label><input type="radio" name="runs" value="many"> 500,000 runs</label>
+        </fieldset>
+        <div class="play">
+          <h4>Drop the climbers and let them walk uphill</h4>
+          <button type="button" id="play-peaks">Play the climb</button>
+        </div>
+      </div>
+      <svg id="peaks" role="img" aria-label="A landscape of hills. With 100 runs, the best climber stops at a peak of 426.3. With 500,000 runs, one reaches the highest peak, 431.6."></svg>
+      <p class="reading" id="peaks-reading" aria-live="polite"></p>
+      <figcaption>The heights of the ten highest peaks and of the best of 100 runs are the paper’s log-likelihoods (Section 4.2). The lower hills, the places of the hills, and the climbers are an illustration. A false peak has no top: a regime that is spent on a single month can fit it perfectly. The estimator rules such peaks out.</figcaption>
+    </figure>
+  </section>
 
   <section class="band">
     <ul class="work">
