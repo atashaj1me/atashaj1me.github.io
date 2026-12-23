@@ -219,50 +219,51 @@
   });
 
   // 2. The date of default (Corollary 4.1), for an adjustable rate mortgage without a premium.
-  const BEFORE = -2, AFTER = 12, START_AGE = 35, SCALE = 25 / earnings(START_AGE); // 100 = the house = 4 years of income
-  const timeline = (owes, length) => {
+  const BEFORE = -2, AFTER = 12, // the two columns before today hold labels
+    START_AGE = 35, SCALE = 25 / earnings(START_AGE); // 100 = the house = 4 years of income
+  // The owner buys a house worth 100 today with a down payment of `down`, and pays from the next year on.
+  const timeline = (down, length) => {
     const at = t => t >= 1 && t <= length ? ECONOMY.bust : ECONOMY.normal;
     const rate = e => Math.exp(e.real + e.inflation) - 1;
     // Share of the balance due, interest included, that the yearly payment covers.
-    const paid = t => { const i = rate(at(t - 1)); return i / (1 - (1 + i) ** -(LAST_AGE + 1 - START_AGE - t)) / (1 + i); };
+    const paid = t => { const i = rate(at(t - 1)); return t < 1 ? 0 : i / (1 - (1 + i) ** -(LAST_AGE + 1 - START_AGE - t)) / (1 + i); };
     const carry = t => (1 - paid(t)) * Math.exp(at(t).real + at(t).inflation - at(t + 1).inflation);
-    let value = 100, due = owes;
-    for (let t = -1; t >= BEFORE; t--) { due /= carry(t); value /= Math.exp(at(t + 1).house - at(t + 1).inflation); }
-    const years = [];
-    for (let t = BEFORE; t <= AFTER; t++) {
-      if (t > BEFORE) { due *= carry(t - 1); value *= Math.exp(at(t).house - at(t).inflation); }
+    const years = [{ t: 0, equity: down }];
+    for (let t = 1, value = 100, due = 100 - down; t <= AFTER; t++) {
+      due *= carry(t - 1);
+      value *= Math.exp(at(t).house - at(t).inflation);
       years.push({ t, equity: (1 - DEPRECIATION) * value - due, cutoff: -limit(START_AGE + t, at(t)) * SCALE });
     }
     return years;
   };
-  const OWED = [95, 90, 85, 80, 75, 70, 65];
+  const DOWN = [10, 15, 20, 25, 30, 35, 40]; // from the loan-to-value limit of 0.9 in Table 1
   const drawTiming = (now = AFTER) => {
-    const owes = +$('owes').value, length = +$('length').value, svg = $('timing'), W = svg.clientWidth;
-    const owners = OWED.map(owed => { const years = timeline(owed, length); return { owed, years, end: years.find(y => y.equity < y.cutoff) }; });
-    const { years, end } = owners.find(o => o.owed === owes), span = n => `${n} year${n > 1 ? 's' : ''}`;
+    const chosenDown = +$('down').value, length = +$('length').value, svg = $('timing'), W = svg.clientWidth;
+    const owners = DOWN.map(down => { const years = timeline(down, length); return { down, years, end: years.find(y => y.equity < y.cutoff) }; });
+    const { years, end } = owners.find(o => o.down === chosenDown), span = n => `${n} year${n > 1 ? 's' : ''}`;
     const until = Math.min(now, end ? end.t : length + 2, AFTER), gone = end && until >= end.t, left = owners.filter(o => o.end).length;
-    $('owes-out').textContent = owes;
+    $('down-out').textContent = `${chosenDown}%`;
     $('length-out').textContent = span(length);
-    $('timing-reading').textContent = now < 0.5 ? 'Prices rise, and the ground under the house grows.'
+    $('timing-reading').textContent = now < 0.5 ? 'The owner buys the house. The ground under it is the down payment.'
       : now <= length + 0.5 && now < AFTER ? 'The bust has arrived. Prices fall every year and wash the ground away.'
       : (end ? `This owner gives up in year ${end.t}. ` : length < AFTER ? 'The bust ends before the house sinks past the limit, so this owner keeps it. ' : 'This owner pays the loan down fast enough to stay above the limit. ') +
-        (left ? `In a bust of ${span(length)}, ${left} of the seven owners give${left > 1 ? '' : 's'} up, those with the largest loans first.` : `A bust of ${span(length)} is too short to push out any of the seven.`);
+        (left ? `In a bust of ${span(length)}, ${left} of the seven owners give${left > 1 ? '' : 's'} up, those with the smallest down payments first.` : `A bust of ${span(length)} is too short to push out any of the seven.`);
     if (!W) return;
-    const BASE = 206, ROWS = 268, ROW = 25, bottom = ROWS + ROW * OWED.length, step = W / (AFTER - BEFORE + 1);
-    const x = t => (t - BEFORE + 0.5) * step, y = v => 54 + (36 - v) * 3.2, bust = x(0.5), over = x(length + 0.5), cut = y(years[1 - BEFORE].cutoff);
-    const k = Math.min(years.length - 2, Math.max(0, Math.floor(until) - BEFORE));
+    const BASE = 206, ROWS = 268, ROW = 25, bottom = ROWS + ROW * DOWN.length, step = W / (AFTER - BEFORE + 1);
+    const x = t => (t - BEFORE + 0.5) * step, y = v => 56 + (41 - v) * 2.75, bust = x(0.5), over = x(length + 0.5), cut = y(years[1].cutoff);
+    const k = Math.min(years.length - 2, Math.max(0, Math.floor(until)));
     const here = years[k].equity + (years[k + 1].equity - years[k].equity) * Math.min(1, until - years[k].t);
-    const path = [`0,${y(years[0].equity)}`].concat(years.filter(p => p.t <= until).map(p => `${x(p.t)},${y(p.equity)}`), `${x(until)},${y(here)}`, `${Math.min(W, x(until) + 17)},${y(here)}`);
+    const path = [`${x(0) - 17},${y(years[0].equity)}`].concat(years.filter(p => p.t <= until).map(p => `${x(p.t)},${y(p.equity)}`), `${x(until)},${y(here)}`, `${Math.min(W, x(until) + 17)},${y(here)}`);
     // The ground: the owner's share, cut off at the surface of the water.
-    const ground = `<clipPath id="dry"><rect width="${W}" height="${y(0)}"/></clipPath><path clip-path="url(#dry)" d="M0 ${BASE}L${path.join('L')}V${BASE}Z" fill="var(--mint)"/>`;
-    const rows = owners.map(({ owed, end }, n) => {
-      const top = ROWS + n * ROW, mid = top + ROW / 2, stop = Math.min(now, end ? end.t : AFTER), out = end && now >= end.t, on = owed === owes;
+    const ground = `<clipPath id="dry"><rect width="${W}" height="${y(0)}"/></clipPath><path clip-path="url(#dry)" d="M${x(0) - 17} ${BASE}L${path.join('L')}V${BASE}Z" fill="var(--mint)"/>`;
+    const rows = owners.map(({ down, end }, n) => {
+      const top = ROWS + n * ROW, mid = top + ROW / 2, stop = Math.min(now, end ? end.t : AFTER), out = end && now >= end.t, on = down === chosenDown, late = end && end.t > (W > 420 ? 10 : 9);
       const edge = out ? x(end.t) : Math.min(W, x(stop) + step / 2);
       return (on ? `<rect y="${top + 1}" width="${W}" height="${ROW - 2}" fill="var(--leaf)" fill-opacity=".55"/>` : '') +
-        text(4, mid + 5, W > 420 ? `Owes ${owed}` : owed, on ? 'class="strong"' : '') +
-        (edge > bust ? `<rect x="${bust}" y="${mid - 4}" width="${edge - bust - (out && end.t > 10 ? 66 : 0)}" height="8" fill="var(--${out ? 'rose' : 'green'})"/>` : '') +
+        text(4, mid + 5, W > 420 ? `${down}% down` : `${down}%`, on ? 'class="strong"' : '') +
+        (edge > bust ? `<rect x="${bust}" y="${mid - 4}" width="${edge - bust - (out && late ? 66 : 0)}" height="8" fill="var(--${out ? 'rose' : 'green'})"/>` : '') +
         (out ? `<rect x="${edge - 5}" y="${mid - 9}" width="5" height="18" fill="var(--crimson)"/>` +
-          (end.t < 11 ? text(edge + 6, mid + 5, `Year ${end.t}`, 'class="strong"') : text(edge - 12, mid + 5, `Year ${end.t}`, 'text-anchor="end" class="strong"')) : '');
+          (!late ? text(edge + 6, mid + 5, `Year ${end.t}`, 'class="strong"') : text(edge - 12, mid + 5, `Year ${end.t}`, 'text-anchor="end" class="strong"')) : '');
     }).join('');
     svg.innerHTML = `<rect x="${bust}" y="22" width="${over - bust}" height="${bottom - 22}" fill="var(--rose)" fill-opacity=".2"/>` +
       text(bust + 5, 15, `Housing bust, ${span(length)}`) + sea(y(0), W, BASE) + ground +
@@ -272,13 +273,13 @@
       house(Math.min(W - 18, x(until)), y(here) - 32, 30, 32, gone ? 'crimson' : 'green', !gone) +
       [0, 4, 8, 12].filter(t => !gone || Math.abs(t - end.t) > 2).map(t => text(t === AFTER ? W : x(t), BASE + 18, t ? `Year ${t}` : 'Today', `text-anchor="${t === AFTER ? 'end' : 'middle'}" class="quiet"`)).join('') +
       (gone ? `<rect x="${Math.min(W - 60, x(end.t) - 30)}" y="${BASE + 2}" width="60" height="22" fill="var(--crimson)"/>` + text(Math.min(W - 30, x(end.t)), BASE + 18, `Year ${end.t}`, 'text-anchor="middle" class="strong light"') : '') +
-      (W > 420 ? text(4, ROWS - 12, 'Seven owners in the same bust. Green: keeps the house.', 'class="strong"') : text(4, ROWS - 12, 'Owes', 'class="strong"') + text(bust + 7, ROWS - 12, 'Green: keeps the house', 'class="strong"')) + rows;
+      (W > 420 ? text(4, ROWS - 12, 'Seven owners in the same bust. Green: keeps the house.', 'class="strong"') : text(4, ROWS - 12, 'By down payment. Green: stays.', 'class="strong"')) + rows;
   };
   onInput('timing-lab', () => drawTiming());
   new ResizeObserver(() => drawTiming()).observe($('timing'));
   onPlay('play-years', 'timing-lab', t => {
-    drawTiming(Math.min(AFTER, BEFORE + t * 2));
-    return t < (AFTER - BEFORE) / 2;
+    drawTiming(Math.min(AFTER, t * 2));
+    return t < AFTER / 2;
   });
 
   // 3. One ratio for refinancing and default (Proposition 4.4).
