@@ -20,6 +20,7 @@
   };
   const choose = (name, value) => { document.querySelector(`input[name="${name}"][value="${value}"]`).checked = true; };
   const text = (x, y, s, more = '') => `<text x="${x}" y="${y}" ${more}>${s}</text>`;
+  const middle = 'text-anchor="middle"';
   const percent = (v, digits = 2) => (v < 0 ? '−' : '') + Math.abs(v * 100).toFixed(digits) + '%';
   // An arrow from (x1, y1) to (x2, y2), bent sideways by a share of its length.
   const arrow = (x1, y1, x2, y2, color, width = 2, bend = 0) => {
@@ -99,11 +100,30 @@
   };
   // Renters free to buy who buy within a year (Section 5, Figure 5). The level of house prices moves only
   // the size of the house that they get for the same money, one for one (Proposition 3.3).
+  // Why they buy or wait: a year in a home worth 100, the two sides of condition (89).
+  const drawCosts = bust => {
+    const svg = $('own-rent'), W = svg.clientWidth, wide = W > 520, w = wide ? (W - 28) / 2 : W;
+    if (!W) return;
+    svg.style.height = `${wide ? 172 : 358}px`;
+    svg.innerHTML = [['In a normal year', ECONOMY.normal, 'Rising prices pay most of the interest.', 'Owning costs less: buy'], ['In the bust', ECONOMY.bust, 'Falling prices are added to the bill.', 'Renting costs less: wait']].map(([title, e, why, verdict], n) => {
+      const left = wide ? n * (w + 28) : 0, top = wide ? 0 : n * 186, bars = left + 78, unit = (w - 118) / 8, on = bust === (n === 1);
+      const repairs = 100 * DEPRECIATION, own = 100 * owning(e), rent = 100 * renting(e), rest = own - repairs, gain = Math.max(0, 100 * (1 - DEPRECIATION) * Math.exp(-e.real) * (Math.exp(e.house - e.inflation) - 1));
+      const bar = (from, size, y, color, more = '') => `<rect x="${bars + from * unit}" y="${top + y}" width="${size * unit}" height="26" fill="var(--${color})" ${more}/>`;
+      return `<rect x="${left}" y="${top}" width="${w}" height="4" fill="var(--${on ? 'pine' : 'rule'})"/>` + (on ? `<rect x="${left}" y="${top + 4}" width="${w}" height="168" fill="var(--leaf)" fill-opacity=".45"/>` : '') +
+        text(left + 8, top + 25, title + (on ? ' (shown now)' : ''), 'class="strong"') +
+        person(left + 19, top + 65) + text(left + 38, top + 58, 'Rent') + bar(0, rent, 40, 'green') + text(bars + rent * unit + 6, top + 58, rent.toFixed(1), 'class="strong"') +
+        house(left + 19, top + 74, 24, 28, 'green', true) + text(left + 38, top + 94, 'Own') + bar(0, repairs, 76, 'mint') + bar(repairs, rest, 76, n ? 'crimson' : 'meta') +
+        text(bars + repairs * unit / 2, top + 93, 'repairs', `${middle} class="tiny"`) + (n ? text(bars + (repairs + rest / 2) * unit, top + 93, 'price fall', `${middle} class="tiny light"`) : bar(own, gain, 76, 'none', 'style="fill:none" stroke="var(--green)" stroke-width="1.5" stroke-dasharray="4 3"')) +
+        text(bars + (own + (n ? 0 : gain)) * unit + 6, top + 94, own.toFixed(1), 'class="strong"') +
+        text(left + 8, top + 126, why) + `<rect x="${left + 8}" y="${top + 136}" width="${w - 16}" height="27" fill="var(--${n ? 'crimson' : 'green'})"/>` + text(left + w / 2, top + 154, verdict, `${middle} class="strong light"`);
+    }).join('');
+  };
   const drawRenters = value => {
     const expect = chosen('bust'), buy = value === 100 ? 15 : expect === 'over' ? 62 : 0, size = 100 / value;
+    drawCosts(value < 100 && expect !== 'over');
     $('renters-why').textContent = value === 100 ? 'A normal year: some renters have saved enough, and buy.'
       : expect === 'over' ? 'Owning is cheaper than renting again, and many of those who waited come back at once.'
-        : 'Houses are cheaper, yet nobody buys. While the bust goes on, owning costs more than renting.';
+        : 'Houses are cheaper, yet nobody buys. A buyer would also pay for the next fall in prices, so renting costs less.';
     $('buyers').innerHTML = `${hundred([[buy, 'green']], `${buy} of 100`)}<p><b>${buy}</b> buy within a year</p>`;
     $('same-money-out').innerHTML = `<b>${size.toFixed(1)}</b> times the house for the same money`;
     const svg = $('same-money'), W = svg.clientWidth, H = svg.clientHeight, side = Math.min(74, W * 0.32);
@@ -179,7 +199,6 @@
   new ResizeObserver(drawHousing).observe(flood);
 
   // The theory in four pictures.
-  const middle = 'text-anchor="middle"';
   const sea = (y, W, H) => `<rect y="${y}" width="${W}" height="${Math.max(0, H - y)}" fill="var(--leaf)" fill-opacity=".4"/><line x2="${W}" y1="${y}" y2="${y}" stroke="var(--green)" stroke-width="2"/>`;
 
   // 1. The two bills (Proposition 4.1), in months of income. A column of coins is a year.
@@ -219,52 +238,67 @@
   });
 
   // 2. The date of default (Corollary 4.1), for an adjustable rate mortgage without a premium.
-  const BEFORE = -2, AFTER = 12, START_AGE = 35, SCALE = 25 / earnings(START_AGE); // 100 = the house = 4 years of income
-  const timeline = (owes, length) => {
+  const BEFORE = -2, AFTER = 12, // the two columns before today hold labels
+    START_AGE = 35, SCALE = 25 / earnings(START_AGE); // 100 = the house = 4 years of income
+  // The owner buys a house worth 100 today with a down payment of `down`, and pays from the next year on.
+  const timeline = (down, length) => {
     const at = t => t >= 1 && t <= length ? ECONOMY.bust : ECONOMY.normal;
     const rate = e => Math.exp(e.real + e.inflation) - 1;
     // Share of the balance due, interest included, that the yearly payment covers.
-    const paid = t => { const i = rate(at(t - 1)); return i / (1 - (1 + i) ** -(LAST_AGE + 1 - START_AGE - t)) / (1 + i); };
+    const paid = t => { const i = rate(at(t - 1)); return t < 1 ? 0 : i / (1 - (1 + i) ** -(LAST_AGE + 1 - START_AGE - t)) / (1 + i); };
     const carry = t => (1 - paid(t)) * Math.exp(at(t).real + at(t).inflation - at(t + 1).inflation);
-    let value = 100, due = owes;
-    for (let t = -1; t >= BEFORE; t--) { due /= carry(t); value /= Math.exp(at(t + 1).house - at(t + 1).inflation); }
-    const years = [];
-    for (let t = BEFORE; t <= AFTER; t++) {
-      if (t > BEFORE) { due *= carry(t - 1); value *= Math.exp(at(t).house - at(t).inflation); }
+    const years = [{ t: 0, equity: down }];
+    for (let t = 1, value = 100, due = 100 - down; t <= AFTER; t++) {
+      due *= carry(t - 1);
+      value *= Math.exp(at(t).house - at(t).inflation);
       years.push({ t, equity: (1 - DEPRECIATION) * value - due, cutoff: -limit(START_AGE + t, at(t)) * SCALE });
     }
     return years;
   };
+  const DOWN = [10, 15, 20, 25, 30, 35, 40]; // from the loan-to-value limit of 0.9 in Table 1
   const drawTiming = (now = AFTER) => {
-    const owes = +$('owes').value, length = +$('length').value, years = timeline(owes, length);
-    const end = years.find(y => y.equity < y.cutoff), svg = $('timing'), W = svg.clientWidth, H = svg.clientHeight;
-    $('owes-out').textContent = owes;
-    $('length-out').textContent = `${length} year${length > 1 ? 's' : ''}`;
-    const last = Math.min(AFTER, end ? end.t : length + 3), until = Math.min(now, last);
-    $('timing-reading').textContent = until < last ? (until < 0.5 ? 'Prices rise, and the owner’s share of the house grows.' : until <= length + 0.5 ? 'The bust has arrived. Prices fall every year, and the house sinks.' : 'The bust is over, and prices rise again.') : end ? `The owner gives up in year ${end.t} of the bust. The more an owner owes, the sooner that year comes.`
-      : length < AFTER ? 'The bust ends in time. The limit drops back far below, and the owner keeps the house.' : 'The owner pays the loan down fast enough to stay above the limit for all twelve years.';
+    const chosenDown = +$('down').value, length = +$('length').value, svg = $('timing'), W = svg.clientWidth;
+    const owners = DOWN.map(down => { const years = timeline(down, length); return { down, years, end: years.find(y => y.equity < y.cutoff) }; });
+    const { years, end } = owners.find(o => o.down === chosenDown), span = n => `${n} year${n > 1 ? 's' : ''}`;
+    const until = Math.min(now, end ? end.t : length + 2, AFTER), gone = end && until >= end.t, left = owners.filter(o => o.end).length;
+    $('down-out').textContent = `${chosenDown}%`;
+    $('length-out').textContent = span(length);
+    $('timing-reading').textContent = now < 0.5 ? 'The owner buys the house. The ground under it is the down payment.'
+      : now <= length + 0.5 && now < AFTER ? 'The bust has arrived. Prices fall every year and wash the ground away.'
+      : (end ? `This owner gives up in year ${end.t}. ` : length < AFTER ? 'The bust ends before the house sinks past the limit, so this owner keeps it. ' : 'This owner pays the loan down fast enough to stay above the limit. ') +
+        (left ? `In a bust of ${span(length)}, ${left} of the seven owners give${left > 1 ? '' : 's'} up, those with the smallest down payments first.` : `A bust of ${span(length)} is too short to push out any of the seven.`);
     if (!W) return;
-    const TOP = 45, LOW = -28, base = H - 26, x = t => (t - BEFORE + 0.5) / (AFTER - BEFORE + 1) * W, y = v => 22 + (TOP - v) / (TOP - LOW) * (base - 22);
-    const half = x(1) - x(0.5), k = Math.min(years.length - 2, Math.max(0, Math.floor(until) - BEFORE));
-    const share = Math.min(1, until - years[k].t), here = years[k].equity + (years[k + 1].equity - years[k].equity) * share;
-    const seen = years.filter(p => p.t <= until).map(p => `${x(p.t)},${y(p.equity)}`).concat(`${x(until)},${y(here)}`);
-    const gone = end && until >= end.t, cut = years[1 - BEFORE].cutoff;
-    svg.innerHTML = sea(y(0), W, base) +
-      `<rect x="${x(1) - half}" y="22" width="${(length) * 2 * half}" height="${base - 22}" fill="var(--rose)" fill-opacity=".22"/>` +
-      text(x(1) - half + 5, 15, 'Housing bust') +
-      `<path d="M${x(1) - half} ${base}V${y(cut)}H${x(length) + half}V${base}" fill="none" stroke="var(--crimson)" stroke-width="2.5" stroke-dasharray="6 4"/>` +
-      text(x(1) - half + 7, y(cut) + 19, 'Limit in the bust', 'class="strong"') +
-text(4, base - 23, 'Normal', 'class="small"') + text(4, base - 8, `limit: ↓${Math.round(-years[-BEFORE].cutoff)}`, 'class="small"') +
-      `<polyline points="${seen.join(' ')}" fill="none" stroke="var(--pine)" stroke-width="3"/>` +
-      house(x(until), y(here) - 12, 26, 26, gone ? 'crimson' : 'green', !gone) +
-      (gone ? text(x(until) + 20, y(here) - 14, 'Gives up', 'class="strong"') : '') +
-      [0, 4, 8, 12].map(t => text(t === AFTER ? W : x(t), H - 7, t ? `Year ${t}` : 'Today', `text-anchor="${t === AFTER ? 'end' : 'middle'}" class="quiet"`)).join('');
+    const BASE = 206, ROWS = 268, ROW = 25, bottom = ROWS + ROW * DOWN.length, step = W / (AFTER - BEFORE + 1);
+    const x = t => (t - BEFORE + 0.5) * step, y = v => 56 + (41 - v) * 2.75, bust = x(0.5), over = x(length + 0.5), cut = y(years[1].cutoff);
+    const k = Math.min(years.length - 2, Math.max(0, Math.floor(until)));
+    const here = years[k].equity + (years[k + 1].equity - years[k].equity) * Math.min(1, until - years[k].t);
+    const path = [`${x(0) - 17},${y(years[0].equity)}`].concat(years.filter(p => p.t <= until).map(p => `${x(p.t)},${y(p.equity)}`), `${x(until)},${y(here)}`, `${Math.min(W, x(until) + 17)},${y(here)}`);
+    // The ground: the owner's share, cut off at the surface of the water.
+    const ground = `<clipPath id="dry"><rect width="${W}" height="${y(0)}"/></clipPath><path clip-path="url(#dry)" d="M${x(0) - 17} ${BASE}L${path.join('L')}V${BASE}Z" fill="var(--mint)"/>`;
+    const rows = owners.map(({ down, end }, n) => {
+      const top = ROWS + n * ROW, mid = top + ROW / 2, stop = Math.min(now, end ? end.t : AFTER), out = end && now >= end.t, on = down === chosenDown, late = end && end.t > (W > 420 ? 10 : 9);
+      const edge = out ? x(end.t) : Math.min(W, x(stop) + step / 2);
+      return (on ? `<rect y="${top + 1}" width="${W}" height="${ROW - 2}" fill="var(--leaf)" fill-opacity=".55"/>` : '') +
+        text(4, mid + 5, W > 420 ? `${down}% down` : `${down}%`, on ? 'class="strong"' : '') +
+        (edge > bust ? `<rect x="${bust}" y="${mid - 4}" width="${edge - bust - (out && late ? 66 : 0)}" height="8" fill="var(--${out ? 'rose' : 'green'})"/>` : '') +
+        (out ? `<rect x="${edge - 5}" y="${mid - 9}" width="5" height="18" fill="var(--crimson)"/>` +
+          (!late ? text(edge + 6, mid + 5, `Year ${end.t}`, 'class="strong"') : text(edge - 12, mid + 5, `Year ${end.t}`, 'text-anchor="end" class="strong"')) : '');
+    }).join('');
+    svg.innerHTML = `<rect x="${bust}" y="22" width="${over - bust}" height="${bottom - 22}" fill="var(--rose)" fill-opacity=".2"/>` +
+      text(bust + 5, 15, `Housing bust, ${span(length)}`) + sea(y(0), W, BASE) + ground +
+      `<path d="M${bust} ${BASE}V${cut}H${over}V${BASE}" fill="none" stroke="var(--crimson)" stroke-width="2.5" stroke-dasharray="6 4"/>` +
+      text((length > 2 ? bust : over) + 7, cut + 19, W > 420 && length > 3 ? 'Limit in the bust' : 'Limit', 'class="strong"') +
+      (W > 420 ? text(4, BASE - 8, 'Limit: 86 below', 'class="small"') : '') +
+      house(Math.min(W - 18, x(until)), y(here) - 32, 30, 32, gone ? 'crimson' : 'green', !gone) +
+      [0, 4, 8, 12].filter(t => !gone || Math.abs(t - end.t) > 2).map(t => text(t === AFTER ? W : x(t), BASE + 18, t ? `Year ${t}` : 'Today', `text-anchor="${t === AFTER ? 'end' : 'middle'}" class="quiet"`)).join('') +
+      (gone ? `<rect x="${Math.min(W - 60, x(end.t) - 30)}" y="${BASE + 2}" width="60" height="22" fill="var(--crimson)"/>` + text(Math.min(W - 30, x(end.t)), BASE + 18, `Year ${end.t}`, 'text-anchor="middle" class="strong light"') : '') +
+      (W > 420 ? text(4, ROWS - 12, 'Seven owners in the same bust. Green: keeps the house.', 'class="strong"') : text(4, ROWS - 12, 'By down payment. Green: stays.', 'class="strong"')) + rows;
   };
   onInput('timing-lab', () => drawTiming());
   new ResizeObserver(() => drawTiming()).observe($('timing'));
   onPlay('play-years', 'timing-lab', t => {
-    drawTiming(Math.min(AFTER, BEFORE + t * 2));
-    return t < (AFTER - BEFORE) / 2;
+    drawTiming(Math.min(AFTER, t * 2));
+    return t < AFTER / 2;
   });
 
   // 3. One ratio for refinancing and default (Proposition 4.4).
@@ -275,18 +309,15 @@ text(4, base - 23, 'Normal', 'class="small"') + text(4, base - 8, `limit: ↓${M
     $('gates-count').innerHTML = [['green', 'can refinance without cash'], ['mint', 'stuck with the old rate'], ['crimson', 'may default']].map(([color, what], z) =>
       `<p style="--z:var(--${color})"><b>${count[z]}</b> ${what}</p>`).join('');
     if (!W) return;
-    const FROM = 30, TO = 150, BIN = 4, x = v => (v - FROM) / (TO - FROM) * W, base = H - 26, stack = {}, size = Math.min(W / 30, 14);
-    svg.innerHTML = `<rect x="${x(NECESSARY)}" y="40" width="${W - x(NECESSARY)}" height="${base - 40}" fill="var(--rose)" fill-opacity=".2"/>` +
-      ratios.map(v => {
-        // Columns start at the limits, so that no column mixes two colors.
-        const z = zone(v), column = z === 0 ? REFINANCE - (Math.floor((REFINANCE - v) / BIN) + 0.5) * BIN : z === 1 ? (REFINANCE + NECESSARY) / 2 : NECESSARY + (Math.floor((v - NECESSARY) / BIN) + 0.5) * BIN;
-        const level = stack[column] = (stack[column] || 0) + 1;
-        return `<circle cx="${x(column)}" cy="${base - (level - 0.5) * size}" r="${size * 0.42}" fill="var(--${['green', 'mint', 'crimson'][z]})"/>`;
-      }).join('') +
-      [REFINANCE, NECESSARY].map(v => `<line x1="${x(v)}" x2="${x(v)}" y1="34" y2="${base}" stroke="var(--ink)" stroke-dasharray="4 4"/>`).join('') +
+    // The loans stay where they are, and the value of the house is a ceiling that comes down on them.
+    const value = 100 - drop, left = W > 420 ? 112 : 92, base = H - 26, column = (W - left) / 100, y = v => base - v / 100 * (base - 52);
+    svg.innerHTML = LOANS.map((loan, n) => `<rect x="${left + n * column}" y="${y(loan)}" width="${column * 0.8}" height="${base - y(loan)}" fill="var(--${['green', 'mint', 'crimson'][zone(ratios[n])]})"/>`).join('') +
+      (drop > 4 ? `<line x1="${left}" x2="${W}" y1="${y(100) - 2}" y2="${y(100) - 2}" stroke="var(--meta)" stroke-dasharray="4 4"/>` + text(W, y(100) - 9, 'House value before: 100', 'text-anchor="end" class="quiet"') : '') +
+      `<rect y="${y(value) - 5}" width="${W}" height="5" fill="var(--pine)"/>` + house(28, y(value) - 47, 40, 42, 'leaf', true) + text(56, y(value) - 12, value, 'class="strong"') +
+      `<rect x="${left}" y="${y(value * NECESSARY / 100)}" width="${W - left}" height="${y(value * REFINANCE / 100) - y(value * NECESSARY / 100)}" fill="var(--rose)" fill-opacity=".45"/>` +
+      text(0, y(value * REFINANCE / 100) + 14, 'Too close:', 'class="strong"') + text(0, y(value * REFINANCE / 100) + 32, 'no refinancing') +
       `<line x2="${W}" y1="${base}" y2="${base}" stroke="var(--ink)"/>` +
-      text(x(REFINANCE) - 6, 28, 'Can refinance', 'text-anchor="end" class="strong"') + text(x(NECESSARY) + 6, 28, 'May default', 'class="strong"') +
-      text(0, H - 7, W > 420 ? 'Small loan for the house' : 'Small loan', 'class="quiet"') + text(W, H - 7, W > 420 ? 'Loan larger than the house' : 'Large loan', 'text-anchor="end" class="quiet"') + text(x(100), H - 7, W > 420 ? '' : '100', `${middle} class="quiet"`);
+      text(left, H - 7, 'Small loans', 'class="quiet"') + text(W, H - 7, 'Large loans', 'text-anchor="end" class="quiet"');
   };
   onInput('gates-lab', drawGates);
   new ResizeObserver(drawGates).observe($('gates'));
@@ -297,28 +328,32 @@ text(4, base - 23, 'Normal', 'class="small"') + text(4, base - 8, `limit: ↓${M
   });
 
   // 4. House prices and spending (Proposition 3.3 and Section 5). A seller keeps 1 - kappa of the value.
-  const DOORS = [
-    ['A renter', 'owns no house, so spending does not move', 0],
-    ['An owner who stays', 'reaches that wealth only by selling or refinancing', 0.25],
-    ['An owner who sells', 'feels 95 of every 100 lost, as selling costs 5', 0.95],
-  ];
   const drawDoors = () => {
-    const shock = +$('shock').value, svg = $('doors'), W = svg.clientWidth, gate = W * 0.5, PIPE = 26;
+    const shock = +$('shock').value, svg = $('doors'), W = svg.clientWidth, wide = W > 420;
     $('shock-out').textContent = `${shock}%`;
     if (!W) return;
-    svg.innerHTML = DOORS.map(([who, what, open], n) => {
-      const y = 30 + n * 72, flow = shock / 10 * PIPE, mid = y + 8 + PIPE / 2;
-      const stream = (x1, x2, h, color) => `<rect x="${x1}" y="${mid - h / 2}" width="${x2 - x1}" height="${h}" fill="var(--${color})"/>`;
-      return text(0, y - 2, `<tspan class="strong">${who}</tspan>${W > 420 ? ` ${what}` : ''}`) +
-        `<rect y="${y + 8}" width="${W}" height="${PIPE}" fill="var(--sage)"/>` + stream(0, gate, flow, 'crimson') + stream(gate, W, flow * open, 'crimson') +
-        // The door closes the pipe from above and below.
-        [y + 4, mid + PIPE / 2 * open].map(top => `<rect x="${gate - 4}" y="${top}" width="8" height="${PIPE / 2 * (1 - open) + 4}" fill="var(--pine)"/>`).join('') +
-        (n ? '' : text(W, y - 2, W > 420 ? '' : 'Spending', 'text-anchor="end" class="quiet"')) + (W > 420 ? '' : text(0, y + 49, what, 'class="small quiet"'));
-    }).join('') + (W > 420 ? text(W, 28, 'Spending', 'text-anchor="end" class="quiet"') : '');
-    const bars = $('spending'), w = bars.clientWidth, room = w - 210;
-    bars.innerHTML = [[0.14, 'The model', 'green'], [0.36, 'Rule of thumb', 'rose']].map(([elasticity, label, color], n) => {
-      const cut = elasticity * shock, y = n * 28 + 4;
-      return text(0, y + 14, label) + `<rect x="110" y="${y}" width="${cut / 3.6 * room}" height="18" fill="var(--${color})"/>` + text(118 + cut / 3.6 * room, y + 14, cut.toFixed(1) + '%', 'class="strong"');
+    const bold = `${middle} class="strong"`, size = wide ? 15 : 13;
+    // Coins in rows of five around x, from the top y. The last one may be a part of a coin.
+    const pile = (x, y, amount) => Array.from({ length: Math.ceil(amount) }, (_, n) =>
+      `<circle cx="${x + (n % 5 - 2) * size}" cy="${y + Math.floor(n / 5) * size}" r="${size * 0.42 * Math.sqrt(Math.min(1, amount - n))}" fill="var(--crimson)"/>`).join('');
+    const HOUSE = 28, LOST = 134, CASH = 206, RESULT = 262;
+    svg.innerHTML = `<rect y="${CASH - 34}" width="${W}" height="68" fill="var(--leaf)" fill-opacity=".45"/>` +
+      text(4, LOST - 18, 'House value lost', 'class="small quiet"') + text(4, CASH - 18, 'Cash lost', 'class="small quiet"') +
+      [['Renter', 'leaf', 0, 0, 'spends the same'], ['Owner stays', 'green', 1, 0, 'spends a little less'], ['Owner sells', 'green', 1, 0.95, 'spends less']].map(([who, color, owns, sold, result], n) => {
+        const x = W * (n + 0.5) / 3, lost = shock * owns, cash = shock * sold, side = Math.min(W - 9, x + size * 3.4);
+        const amount = (v, y) => v ? pile(x, y, v) : text(x, y + 12, 0, bold);
+        return text(x, 14, who, bold) + house(x - 10, HOUSE, 52, 62, color, true) + person(x + 34, HOUSE + 62) +
+          (sold ? `<rect x="${x - 34}" y="${HOUSE + 34}" width="48" height="19" fill="#fff" stroke="var(--crimson)" stroke-width="2"/>` + text(x - 10, HOUSE + 48, 'SOLD', `${middle} class="strong tiny"`) : '') +
+          amount(lost, LOST) + amount(cash, CASH) +
+          (sold && shock ? arrow(side, LOST, side, CASH + 8, 'crimson', 3) : '') +
+          // A padlock on the way from the house to the cash.
+          (owns && !sold && shock ? `<path d="M${side} ${LOST - 4}V${CASH - 52}" stroke="var(--crimson)" stroke-width="3"/><path d="M${side - 6} ${CASH - 38}v-5a6 6 0 0 1 12 0v5" fill="none" stroke="var(--pine)" stroke-width="3"/><rect x="${side - 10}" y="${CASH - 39}" width="20" height="16" rx="2" fill="var(--pine)"/>` : '') +
+          (shock ? wide ? text(x, RESULT, result, middle) : result.replace(' a little', ' a little|').replace(/^spends (?!a)/, 'spends|').split('|').map((part, k) => text(x, RESULT + k * 17, part.trim(), middle)).join('') : text(x, RESULT, 'no change', middle));
+      }).join('');
+    const bars = $('spending'), w = bars.clientWidth, step = Math.min(14, w / 37);
+    bars.innerHTML = [[1.4, 'in the model', 'green'], [3.6, 'by the rule of thumb', 'rose']].map(([each, label, color], n) => {
+      const cut = Math.round(each * shock), y = n * 46 + 16;
+      return text(0, y, `<tspan class="strong">${cut}</tspan> ${label}`) + Array.from({ length: cut }, (_, k) => `<circle cx="${(k + 0.5) * step}" cy="${y + 14}" r="${step * 0.42}" fill="var(--${color})"/>`).join('');
     }).join('');
   };
   onInput('doors-lab', drawDoors);
@@ -424,10 +459,11 @@ text(4, base - 23, 'Normal', 'class="small"') + text(4, base - 8, `limit: ↓${M
       (step === 'em' ? arrow(column * 4.5, top - r - 4, column * 0.5, top - r - 4, 'crimson', 3, 40 / (4 * column)) : '') +
       text(0, 14, step === 'em' ? 'Repeat' : 'Hidden regime: odds of turbulence in red', 'class="strong"') + text(0, low + 48, `Data we see: ${W > 340 ? 'stock ' : ''}return, ${W > 340 ? 'Treasury ' : ''}yield, inflation`, 'class="strong"');
   };
-  onInput('regime-lab', () => { drawMethod(); drawRegime(); });
+  onInput('regime-lab', drawRegime);
+  onInput('method-lab', () => drawMethod());
   new ResizeObserver(() => drawMethod()).observe($('method'));
   // The filter learns the months forward, the smoother corrects them backward, and EM sharpens them all.
-  onPlay('play-method', 'regime-lab', t => {
+  onPlay('play-method', 'method-lab', t => {
     const [filter, smoother, em] = ['filter', 'smoother', 'em'].map(name => METHOD[name][0]), k = Math.floor(t / 0.7);
     choose('method', k < 7 ? 'filter' : k < 14 ? 'smoother' : 'em');
     drawMethod(filter.map((odds, i) => k < 7 ? (i < k ? odds : null) : k < 14 ? (i > 11 - k ? smoother[i] : odds) :
@@ -468,6 +504,156 @@ text(4, base - 23, 'Normal', 'class="small"') + text(4, base - 8, `limit: ↓${M
     shown = Math.min(MONTHS, Math.max(1, Math.round(t * 250)));
     drawWalk();
     return shown < MONTHS;
+  });
+
+  // How the model is built, in five pictures. The third, the method, is drawn above.
+  const SHORT = { 1: 'Near-zero', 2: 'Ordinary', 3: 'Turbulence' };
+  const NUMBERS = [1, 2, 3], bold2 = `${middle} class="strong"`;
+  // One step of the chain: the odds of each regime a month later, P transposed times the odds (Lemma 2.1).
+  const ROWS = NUMBERS.map(n => { const sum = NEXT[n].reduce((a, b) => a + b); return NEXT[n].map(p => p / sum); });
+  const month = odds => [0, 1, 2].map(j => odds.reduce((sum, share, i) => sum + share * ROWS[i][j], 0));
+
+  // 1. The chain and its forecast (Lemma 2.1, Proposition 2.1, Table 7).
+  const drawJump = () => {
+    const start = +chosen('start'), ahead = Math.round($('ahead').value), LAST = 60;
+    const paths = [[0, 1, 2].map(j => +(j === start - 1))];
+    while (paths.length <= LAST) paths.push(month(paths[paths.length - 1]));
+    $('ahead-out').textContent = ahead;
+    $('fan-shares').innerHTML = NUMBERS.map(n => `<p style="--z:var(--${COLORS[n]})"><b>${Math.round(paths[ahead][n - 1] * 100)}%</b> <i>${SHORT[n]}</i><span>long run ${Math.round(LONG_RUN[n - 1] * 100)}%</span></p>`).join('');
+    const table = $('table'), W = table.clientWidth, fan = $('fan'), H = fan.clientHeight;
+    if (!W) return;
+    const left = W > 420 ? 150 : 96, cell = (W - left) / 3, bold = `${middle} class="strong"`;
+    table.innerHTML = text(0, 14, 'This month', 'class="quiet"') + text(W, 14, 'Next month', 'text-anchor="end" class="quiet"') +
+      NUMBERS.map(n => text(left + cell * (n - 0.5), 34, SHORT[n], W > 300 ? middle : `${middle} class="tiny"`)).join('') +
+      NUMBERS.map(from => {
+        const y = 44 + (from - 1) * 38;
+        return `<rect y="${y + 4}" width="6" height="26" fill="var(--${COLORS[from]})"/>` + text(14, y + 22, W > 420 && from < 3 ? NAMES[from].replace(' expansion', '') : SHORT[from], from === start ? 'class="strong"' : '') +
+          NUMBERS.map(to => {
+            const p = NEXT[from][to - 1], x = left + cell * (to - 1);
+            return `<rect x="${x + 1}" y="${y}" width="${cell - 2}" height="34" fill="var(--${COLORS[to]})" fill-opacity="${0.12 + 0.88 * p}"/>` + text(x + cell / 2, y + 22, Math.round(p * 100) + '%', p > 0.5 && to > 1 ? `${middle} class="strong light"` : bold);
+          }).join('') + (from === start ? `<rect x="${left}" y="${y - 1}" width="${cell * 3}" height="36" fill="none" stroke="var(--ink)" stroke-width="2"/>` : '');
+      }).join('');
+    // Shares of the three regimes, stacked, with the future after the chosen month in pale.
+    const base = H - 24, x = t => t / LAST * W, y = v => 4 + (1 - v) * (base - 4);
+    const layer = (n, from, to) => {
+      const below = p => p.slice(n).reduce((a, b) => a + b, 0), slice = paths.map((p, t) => [t, p]).slice(from, to + 1);
+      return `<path d="M${slice.map(([t, p]) => `${x(t)} ${y(below(p) + p[n - 1])}`).join('L')}L${[...slice].reverse().map(([t, p]) => `${x(t)} ${y(below(p))}`).join('L')}Z" fill="var(--${COLORS[n]})"/>`;
+    };
+    fan.innerHTML = `<g fill-opacity=".3">${NUMBERS.map(n => layer(n, ahead, LAST)).join('')}</g>` + NUMBERS.map(n => layer(n, 0, ahead)).join('') +
+      `<line x1="${x(ahead)}" x2="${x(ahead)}" y1="0" y2="${base}" stroke="var(--ink)" stroke-width="2"/>` +
+      [0, 12, 24, 36, 48, 60].map(t => text(x(t), H - 6, t ? (W > 420 ? `${t} months` : t) : 'Now', `text-anchor="${t === 0 ? 'start' : t === LAST ? 'end' : 'middle'}" class="quiet"`)).join('');
+  };
+  onInput('jump-lab', drawJump);
+  new ResizeObserver(drawJump).observe($('fan'));
+  onPlay('play-ahead', 'jump-lab', t => {
+    $('ahead').value = Math.min(60, t * 10);
+    drawJump();
+    return +$('ahead').value < 60;
+  });
+
+  // 2. One step of the Hamilton filter (Lemma 3.1, Propositions 3.2 and 3.3), for stock returns alone.
+  const MEAN = [1.838, 0.82, -1.45], SPREAD = [3.437, 3.458, 6.536]; // Table 5
+  const density = (z, j, spread = SPREAD) => Math.exp(-0.5 * ((z - MEAN[j]) / spread[j]) ** 2) / spread[j] / Math.sqrt(2 * Math.PI);
+  const see = (z, before, spread) => {
+    const joint = before.map((odds, j) => odds * density(z, j, spread)), likelihood = joint[0] + joint[1] + joint[2];
+    return { likelihood, after: joint.map(v => v / likelihood) };
+  };
+  const signed = v => (v < 0 ? '−' : v > 0 ? '+' : '') + Math.abs(v) + '%';
+  const odds = share => share < 0.01 ? 'under 1%' : share > 0.99 ? 'over 99%' : Math.round(share * 100) + '%';
+  const drawOdds = () => {
+    const z = Math.round($('seen').value), before = ROWS[chosen('last') - 1], { after } = see(z, before), svg = $('bells'), W = svg.clientWidth;
+    $('seen-out').textContent = signed(z);
+    $('odds-reading').textContent = (odds(before[2]) === odds(after[2]) ? `The odds of turbulence stay ${/^\d/.test(odds(after[2])) ? 'at ' : ''}${odds(after[2])}. ` : `The odds of turbulence go from ${odds(before[2])} to ${odds(after[2])}. `) +
+      (density(z, 2) > 8 * density(z, 1) ? 'A return like this is rare in calm times, but not in turbulence.' : density(z, 2) > 1.4 * density(z, 1) ? 'A return like this fits turbulence a little better.' : density(z, 2) < density(z, 1) / 1.4 ? 'A return like this fits calm times better.' : 'A return like this says little about the regime.');
+    if (!W) return;
+    const FROM = -22, TO = 14, base = 170, x = v => (v - FROM) / (TO - FROM) * W, y = v => base - v / 0.125 * (base - 26);
+    const curve = j => Array.from({ length: 73 }, (_, k) => FROM + k / 2).map(v => `${x(v)},${y(density(v, j))}`).join(' ');
+    const bar = (top, label, shares) => {
+      let from = 0;
+      return text(0, top - 7, label, 'class="strong"') + shares.map((share, j) => { const at = from; from += share * W; return `<rect x="${at}" y="${top}" width="${share * W}" height="24" fill="var(--${COLORS[j + 1]})"/>` + (share * W > 44 ? text(at + share * W / 2, top + 17, Math.round(share * 100) + '%', `${middle} class="strong${j ? ' light' : ''}"`) : ''); }).join('');
+    };
+    svg.innerHTML = [2, 0, 1].map(j => `<polygon points="${x(FROM)},${base} ${curve(j)} ${x(TO)},${base}" fill="var(--${COLORS[j + 1]})" fill-opacity=".22"/><polyline points="${curve(j)}" fill="none" stroke="var(--${COLORS[j + 1]})" stroke-width="2.5"/>`).join('') +
+      `<line x1="${x(z)}" x2="${x(z)}" y1="22" y2="${base}" stroke="var(--ink)" stroke-width="2"/>` + [0, 1, 2].map(j => `<circle cx="${x(z)}" cy="${y(density(z, j))}" r="5" fill="var(--${COLORS[j + 1]})" stroke="var(--ink)"/>`).join('') +
+      text(Math.min(W - 50, Math.max(50, x(z))), 14, 'What we see', bold2) + text(4, y(0.024), 'Turbulence') + text(x(5.6), y(0.09), W > 420 ? 'Calm regimes' : 'Calm') +
+      `<line x2="${W}" y1="${base}" y2="${base}" stroke="var(--ink)"/>` + [-20, -10, 0, 10].map(v => text(Math.max(19, x(v)), base + 17, signed(v), `${middle} class="quiet"`)).join('') +
+      bar(222, 'Odds before the month', before) + bar(278, 'Odds after the month', after);
+  };
+  onInput('odds-lab', drawOdds);
+  new ResizeObserver(drawOdds).observe($('bells'));
+  onPlay('play-seen', 'odds-lab', t => {
+    $('seen').value = Math.max(-20, 4 - t * 5);
+    drawOdds();
+    return +$('seen').value > -20;
+  });
+
+  // 3. The log-likelihood of all months (Corollary 3.2), as a function of one parameter.
+  const filterAll = wild => {
+    const spread = [SPREAD[0], SPREAD[1], wild], turbulent = [];
+    let before = LONG_RUN, fit = 0;
+    for (const z of RETURNS) {
+      const { likelihood, after } = see(z, before, spread);
+      fit += Math.log(likelihood);
+      turbulent.push(after[2]);
+      before = month(after);
+    }
+    return { fit, turbulent };
+  };
+  const GUESSES = Array.from({ length: 121 }, (_, k) => 2 + k / 10), FITS = GUESSES.map(guess => filterAll(guess).fit);
+  const TOP_FIT = Math.max(...FITS), BEST = GUESSES[FITS.indexOf(TOP_FIT)];
+  const drawDial = () => {
+    const guess = +$('dial').value, { fit, turbulent } = filterAll(guess), history = $('history'), W = history.clientWidth, H = history.clientHeight;
+    $('dial-out').textContent = `${guess.toFixed(1)}% a month`;
+    $('dial-reading').textContent = Math.abs(guess - BEST) < 0.35 ? `The top of the hill: at ${BEST.toFixed(1)}% this history is most likely. The full model, with all three series, puts it at 6.5%.`
+      : guess < BEST ? 'Too calm. Large crashes come as a shock, so the history looks unlikely. Turn it up.' : 'Too wild. Most turbulent months are milder than this, so the fit gets worse. Turn it down.';
+    if (!W) return;
+    const step = W / T, y = v => 6 + (12 - v) / 31 * (H - 12);
+    history.innerHTML = RETURNS.map((v, t) => {
+      const shape = `x="${t * step}" y="${y(Math.max(v, 0))}" width="${step * 0.8}" height="${Math.max(1, Math.abs(y(v) - y(0)))}"`;
+      return `<rect ${shape} fill="var(--rule)"/>` + (turbulent[t] > 0.05 ? `<rect ${shape} fill="var(--crimson)" fill-opacity="${turbulent[t].toFixed(2)}"/>` : '');
+    }).join('');
+    const hill = $('hill'), h = hill.clientHeight, base = h - 24, x = v => (v - 2) / 12 * W, LOW = Math.min(...FITS) - 2, up = v => base - (v - LOW) / (TOP_FIT - LOW) * (base - 34);
+    const line = GUESSES.map((v, k) => `${x(v)},${up(FITS[k])}`).join(' ');
+    hill.innerHTML = `<polygon points="0,${base} ${line} ${W},${base}" fill="var(--leaf)"/><polyline points="${line}" fill="none" stroke="var(--green)" stroke-width="2.5"/>` +
+      `<line x1="${x(BEST)}" x2="${x(BEST)}" y1="${up(TOP_FIT)}" y2="${base}" stroke="var(--green)" stroke-dasharray="4 4"/>` + text(x(BEST), up(TOP_FIT) - 16, `Best guess: ${BEST.toFixed(1)}%`, bold2) +
+      `<circle cx="${x(guess)}" cy="${up(fit)}" r="8" fill="var(--crimson)" stroke="#fff" stroke-width="2"/><line x2="${W}" y1="${base}" y2="${base}" stroke="var(--ink)"/>` +
+      [2, 5, 8, 11, 14].map(v => text(x(v), h - 6, v + '%', `text-anchor="${v === 2 ? 'start' : v === 14 ? 'end' : 'middle'}" class="quiet"`)).join('');
+  };
+  onInput('dial-lab', drawDial);
+  new ResizeObserver(drawDial).observe($('hill'));
+  // The search overshoots a little and comes back to the top.
+  onPlay('play-dial', 'dial-lab', t => {
+    const share = Math.min(1, t / 5);
+    $('dial').value = BEST + (2 - BEST) * Math.exp(-4 * share) * Math.cos(7 * share) * (1 - share);
+    drawDial();
+    return share < 1;
+  });
+
+  // 4. Many local maxima (Section 4.2, Table 3). Heights above 426 are the paper's, the rest is an illustration.
+  const HILLS = [422.5, 428.44, 424, 426.34, 428.8, 423.2, 427.76, 421.8, 429.3, 425, 431.55, 431.09, 424.4, 428.94, 422.6, 428.33, 425.4, 428.72, 423, 428.58, 421.5];
+  const FEW = 426.34, HIGHEST = 431.55, LANDSCAPE = Array.from({ length: 421 }, (_, k) => {
+    const at = k / 420 * HILLS.length - 0.5;
+    return Math.max(417, ...HILLS.map((height, n) => height - 14 * Math.abs(at - n) ** 1.7));
+  });
+  const climbTo = k => { while (LANDSCAPE[k + 1] > LANDSCAPE[k]) k++; while (LANDSCAPE[k - 1] > LANDSCAPE[k]) k--; return k; };
+  // Few runs miss every peak above the best of 100, and many runs find them all.
+  const CLIMBERS = Array.from({ length: 84 }, (_, n) => { const from = Math.round((n + 0.5 + 0.3 * Math.sin(n * 7)) * 5); return { from, to: climbTo(from) }; });
+  const climbers = runs => runs === 'many' ? CLIMBERS : CLIMBERS.filter(({ to }, n) => LANDSCAPE[to] < FEW + 0.1 && n % 2);
+  const drawPeaks = (share = 1) => {
+    const runs = chosen('runs'), svg = $('peaks'), W = svg.clientWidth, H = svg.clientHeight, goal = runs === 'many' ? HIGHEST : FEW;
+    $('peaks-reading').textContent = runs === 'many' ? 'The highest of 1,804 peaks is 431.6. Only 59 of the 500,000 runs reach it, about one in 8,500.' : 'The best of 100 runs stops at 426.3. It looks like the top, but 16 peaks are higher.';
+    if (!W) return;
+    const x = k => k / 420 * W, y = v => 34 + (432 - v) / 15.5 * (H - 40), peak = HILLS.indexOf(goal), flag = (peak + 0.5) / HILLS.length * W;
+    svg.innerHTML = `<path d="M0 ${H}L${LANDSCAPE.map((v, k) => `${x(k)} ${y(v)}`).join('L')}L${W} ${H}Z" fill="var(--leaf)" stroke="var(--green)" stroke-width="1.5"/>` +
+      climbers(runs).map(({ from, to }) => { const k = Math.round(from + (to - from) * share); return `<circle cx="${x(k)}" cy="${y(LANDSCAPE[k]) - 4}" r="4" fill="var(--${share === 1 && Math.abs(LANDSCAPE[to] - goal) < 0.2 ? 'crimson' : 'pine'})"/>`; }).join('') +
+      `<path d="M${W - 9} ${H}L${W - 6} 0L${W - 3} ${H}Z" fill="var(--rose)"/>` + text(W - 13, 19, 'False peak', 'text-anchor="end" class="quiet"') +
+      (share === 1 ? `<path d="M${flag} ${y(goal) - 4}V6l18 7l-18 7" fill="var(--crimson)" stroke="var(--crimson)" stroke-width="2"/>` + text(flag + (runs === 'many' ? -8 : 24), 19, runs === 'many' ? '431.6' : `Best of 100: 426.3`, `text-anchor="${runs === 'many' ? 'end' : 'start'}" class="strong"`) : '');
+  };
+  onInput('peaks-lab', () => drawPeaks());
+  new ResizeObserver(() => drawPeaks()).observe($('peaks'));
+  onPlay('play-peaks', 'peaks-lab', t => {
+    const share = Math.min(1, t / 2.5);
+    drawPeaks(share * share * (3 - 2 * share));
+    return share < 1;
   });
 
   // ----- Middle income trap -----
