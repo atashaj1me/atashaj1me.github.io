@@ -303,7 +303,7 @@ math { font-family: "STIX Two Math Subset", "STIX Two Math", math; font-size: 1.
   .shelf section > div { columns: 1; }
   .market .tick { display: none; }
   .actions { gap: 0.25rem 1.1rem; }
-  math { font-size: 1.02em; }
+  math { font-size: min(1.02em, 4.9vw); }
   .home table { font-size: 0.85rem; }
   .home th, .home td { padding-left: 0.5rem; }
 }
