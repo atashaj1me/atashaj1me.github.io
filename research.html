@@ -139,20 +139,20 @@
       <figcaption>Same benchmark, with an adjustable rate mortgage. The owner is 35 when the bust begins, the house is worth four years of income, and the owner always expects the current state to last. In normal times the limit lies 86 below the surface, off the chart. In the full model owners expect the bust to end, so many wait longer.</figcaption>
     </figure>
     <figure class="lab" id="gates-lab">
-      <p class="title"><strong>3. One number decides who can refinance and who may default.</strong> It is the loan relative to the value of the house. When prices fall, a rate cut helps fewer owners just as more of them are at risk.</p>
+      <p class="title"><strong>3. One number decides who can refinance and who may default.</strong> It is the loan relative to the value of the house. Think of house prices as a ceiling and of each loan as a bar below it. The ceiling comes down, the loans do not, and it reaches the largest loans first. So a cut in mortgage rates helps fewer owners just as more of them are at risk.</p>
       <div class="controls">
         <div class="play">
           <label for="drop">House prices fall by <output id="drop-out" for="drop"></output></label>
           <button type="button" id="play-drop">Play falling prices</button>
         </div>
-        <input type="range" id="drop" min="0" max="40" value="10">
+        <input type="range" id="drop" min="0" max="40" value="20">
       </div>
-      <svg id="gates" role="img" aria-label="One hundred owners by the size of their loan relative to the value of the house. As prices fall, they move to the right, past the limit for refinancing and then past the point where default becomes possible."></svg>
+      <svg id="gates" role="img" aria-label="The loans of one hundred owners as bars, from small to large, under a ceiling, the value of the house. As prices fall, the ceiling comes down past the largest loans first. Those owners can no longer refinance, and then may default."></svg>
       <div class="shares" id="gates-count" aria-live="polite"></div>
-      <figcaption>The two limits, 89 and 93, come from the paper’s calibration. The loans of these 100 owners are an illustration. Being at risk does not mean that an owner defaults.</figcaption>
+      <figcaption>An owner can refinance without cash if the loan is at most 89% of the house, and may default only above 93%. Both limits come from the paper’s calibration. The loans of these 100 owners are an illustration. Being at risk does not mean that an owner defaults.</figcaption>
     </figure>
     <figure class="lab" id="doors-lab">
-      <p class="title"><strong>4. House prices reach spending through three doors.</strong> One is shut and one is narrow, so households cut their spending less than a simple rule of thumb says.</p>
+      <p class="title"><strong>4. A fall in house prices does not reach every wallet.</strong> A renter has no house to lose. For an owner who stays, the loss is locked in the walls. Only an owner who sells gets less cash. So households cut their spending by less than a simple rule of thumb says.</p>
       <div class="controls">
         <div class="play">
           <label for="shock">House prices fall by <output id="shock-out" for="shock"></output></label>
@@ -160,10 +160,10 @@
         </div>
         <input type="range" id="shock" min="0" max="10" value="10">
       </div>
-      <svg id="doors" role="img" aria-label="How much of a fall in house prices reaches the spending of a renter, an owner who stays, and an owner who sells."></svg>
-      <h4>All households together cut spending by</h4>
+      <svg id="doors" role="img" aria-label="Three households when house prices fall. The renter loses nothing. The owner who stays loses house value but no cash. The owner who sells loses 95 of every 100 in cash."></svg>
+      <h4>Of every 1,000 that all households spend, they cut</h4>
       <svg id="spending" role="img" aria-label="Spending falls by 0.14% in the model and by 0.36% under the rule of thumb for each 1% fall in house prices."></svg>
-      <figcaption>From the paper’s simulation in normal times: spending falls by 0.14% for each 1% fall in house prices, against 0.36% under the rule of thumb of Berger et al. (2018). The door of the owner who stays is drawn as an illustration.</figcaption>
+      <figcaption>Each red coin is 1 of a house worth 100. A seller feels 95% of the loss, as selling costs 5%. An owner who stays can reach the wealth in the house only by selling, refinancing, or defaulting, so spending still falls, but by less. The totals come from the paper’s simulation in normal times: spending falls by 0.14% for each 1% fall in house prices, against 0.36% under the rule of thumb of Berger et al. (2018).</figcaption>
     </figure>
   </section>
 

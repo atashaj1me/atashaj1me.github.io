@@ -289,18 +289,15 @@
     $('gates-count').innerHTML = [['green', 'can refinance without cash'], ['mint', 'stuck with the old rate'], ['crimson', 'may default']].map(([color, what], z) =>
       `<p style="--z:var(--${color})"><b>${count[z]}</b> ${what}</p>`).join('');
     if (!W) return;
-    const FROM = 30, TO = 150, BIN = 4, x = v => (v - FROM) / (TO - FROM) * W, base = H - 26, stack = {}, size = Math.min(W / 30, 14);
-    svg.innerHTML = `<rect x="${x(NECESSARY)}" y="40" width="${W - x(NECESSARY)}" height="${base - 40}" fill="var(--rose)" fill-opacity=".2"/>` +
-      ratios.map(v => {
-        // Columns start at the limits, so that no column mixes two colors.
-        const z = zone(v), column = z === 0 ? REFINANCE - (Math.floor((REFINANCE - v) / BIN) + 0.5) * BIN : z === 1 ? (REFINANCE + NECESSARY) / 2 : NECESSARY + (Math.floor((v - NECESSARY) / BIN) + 0.5) * BIN;
-        const level = stack[column] = (stack[column] || 0) + 1;
-        return `<circle cx="${x(column)}" cy="${base - (level - 0.5) * size}" r="${size * 0.42}" fill="var(--${['green', 'mint', 'crimson'][z]})"/>`;
-      }).join('') +
-      [REFINANCE, NECESSARY].map(v => `<line x1="${x(v)}" x2="${x(v)}" y1="34" y2="${base}" stroke="var(--ink)" stroke-dasharray="4 4"/>`).join('') +
+    // The loans stay where they are, and the value of the house is a ceiling that comes down on them.
+    const value = 100 - drop, left = W > 420 ? 112 : 92, base = H - 26, column = (W - left) / 100, y = v => base - v / 100 * (base - 52);
+    svg.innerHTML = LOANS.map((loan, n) => `<rect x="${left + n * column}" y="${y(loan)}" width="${column * 0.8}" height="${base - y(loan)}" fill="var(--${['green', 'mint', 'crimson'][zone(ratios[n])]})"/>`).join('') +
+      (drop > 4 ? `<line x1="${left}" x2="${W}" y1="${y(100) - 2}" y2="${y(100) - 2}" stroke="var(--meta)" stroke-dasharray="4 4"/>` + text(W, y(100) - 9, 'House value before: 100', 'text-anchor="end" class="quiet"') : '') +
+      `<rect y="${y(value) - 5}" width="${W}" height="5" fill="var(--pine)"/>` + house(28, y(value) - 47, 40, 42, 'leaf', true) + text(56, y(value) - 12, value, 'class="strong"') +
+      `<rect x="${left}" y="${y(value * NECESSARY / 100)}" width="${W - left}" height="${y(value * REFINANCE / 100) - y(value * NECESSARY / 100)}" fill="var(--rose)" fill-opacity=".45"/>` +
+      text(0, y(value * REFINANCE / 100) + 14, 'Too close:', 'class="strong"') + text(0, y(value * REFINANCE / 100) + 32, 'no refinancing') +
       `<line x2="${W}" y1="${base}" y2="${base}" stroke="var(--ink)"/>` +
-      text(x(REFINANCE) - 6, 28, 'Can refinance', 'text-anchor="end" class="strong"') + text(x(NECESSARY) + 6, 28, 'May default', 'class="strong"') +
-      text(0, H - 7, W > 420 ? 'Small loan for the house' : 'Small loan', 'class="quiet"') + text(W, H - 7, W > 420 ? 'Loan larger than the house' : 'Large loan', 'text-anchor="end" class="quiet"') + text(x(100), H - 7, W > 420 ? '' : '100', `${middle} class="quiet"`);
+      text(left, H - 7, 'Small loans', 'class="quiet"') + text(W, H - 7, 'Large loans', 'text-anchor="end" class="quiet"');
   };
   onInput('gates-lab', drawGates);
   new ResizeObserver(drawGates).observe($('gates'));
@@ -311,28 +308,32 @@
   });
 
   // 4. House prices and spending (Proposition 3.3 and Section 5). A seller keeps 1 - kappa of the value.
-  const DOORS = [
-    ['A renter', 'owns no house, so spending does not move', 0],
-    ['An owner who stays', 'reaches that wealth only by selling or refinancing', 0.25],
-    ['An owner who sells', 'feels 95 of every 100 lost, as selling costs 5', 0.95],
-  ];
   const drawDoors = () => {
-    const shock = +$('shock').value, svg = $('doors'), W = svg.clientWidth, gate = W * 0.5, PIPE = 26;
+    const shock = +$('shock').value, svg = $('doors'), W = svg.clientWidth, wide = W > 420;
     $('shock-out').textContent = `${shock}%`;
     if (!W) return;
-    svg.innerHTML = DOORS.map(([who, what, open], n) => {
-      const y = 30 + n * 72, flow = shock / 10 * PIPE, mid = y + 8 + PIPE / 2;
-      const stream = (x1, x2, h, color) => `<rect x="${x1}" y="${mid - h / 2}" width="${x2 - x1}" height="${h}" fill="var(--${color})"/>`;
-      return text(0, y - 2, `<tspan class="strong">${who}</tspan>${W > 420 ? ` ${what}` : ''}`) +
-        `<rect y="${y + 8}" width="${W}" height="${PIPE}" fill="var(--sage)"/>` + stream(0, gate, flow, 'crimson') + stream(gate, W, flow * open, 'crimson') +
-        // The door closes the pipe from above and below.
-        [y + 4, mid + PIPE / 2 * open].map(top => `<rect x="${gate - 4}" y="${top}" width="8" height="${PIPE / 2 * (1 - open) + 4}" fill="var(--pine)"/>`).join('') +
-        (n ? '' : text(W, y - 2, W > 420 ? '' : 'Spending', 'text-anchor="end" class="quiet"')) + (W > 420 ? '' : text(0, y + 49, what, 'class="small quiet"'));
-    }).join('') + (W > 420 ? text(W, 28, 'Spending', 'text-anchor="end" class="quiet"') : '');
-    const bars = $('spending'), w = bars.clientWidth, room = w - 210;
-    bars.innerHTML = [[0.14, 'The model', 'green'], [0.36, 'Rule of thumb', 'rose']].map(([elasticity, label, color], n) => {
-      const cut = elasticity * shock, y = n * 28 + 4;
-      return text(0, y + 14, label) + `<rect x="110" y="${y}" width="${cut / 3.6 * room}" height="18" fill="var(--${color})"/>` + text(118 + cut / 3.6 * room, y + 14, cut.toFixed(1) + '%', 'class="strong"');
+    const bold = `${middle} class="strong"`, size = wide ? 15 : 13;
+    // Coins in rows of five around x, from the top y. The last one may be a part of a coin.
+    const pile = (x, y, amount) => Array.from({ length: Math.ceil(amount) }, (_, n) =>
+      `<circle cx="${x + (n % 5 - 2) * size}" cy="${y + Math.floor(n / 5) * size}" r="${size * 0.42 * Math.sqrt(Math.min(1, amount - n))}" fill="var(--crimson)"/>`).join('');
+    const HOUSE = 28, LOST = 134, CASH = 206, RESULT = 262;
+    svg.innerHTML = `<rect y="${CASH - 34}" width="${W}" height="68" fill="var(--leaf)" fill-opacity=".45"/>` +
+      text(4, LOST - 18, 'House value lost', 'class="small quiet"') + text(4, CASH - 18, 'Cash lost', 'class="small quiet"') +
+      [['Renter', 'leaf', 0, 0, 'spends the same'], ['Owner stays', 'green', 1, 0, 'spends a little less'], ['Owner sells', 'green', 1, 0.95, 'spends less']].map(([who, color, owns, sold, result], n) => {
+        const x = W * (n + 0.5) / 3, lost = shock * owns, cash = shock * sold, side = Math.min(W - 9, x + size * 3.4);
+        const amount = (v, y) => v ? pile(x, y, v) : text(x, y + 12, 0, bold);
+        return text(x, 14, who, bold) + house(x - 10, HOUSE, 52, 62, color, true) + person(x + 34, HOUSE + 62) +
+          (sold ? `<rect x="${x - 34}" y="${HOUSE + 34}" width="48" height="19" fill="#fff" stroke="var(--crimson)" stroke-width="2"/>` + text(x - 10, HOUSE + 48, 'SOLD', `${middle} class="strong tiny"`) : '') +
+          amount(lost, LOST) + amount(cash, CASH) +
+          (sold && shock ? arrow(side, LOST, side, CASH + 8, 'crimson', 3) : '') +
+          // A padlock on the way from the house to the cash.
+          (owns && !sold && shock ? `<path d="M${side} ${LOST - 4}V${CASH - 52}" stroke="var(--crimson)" stroke-width="3"/><path d="M${side - 6} ${CASH - 38}v-5a6 6 0 0 1 12 0v5" fill="none" stroke="var(--pine)" stroke-width="3"/><rect x="${side - 10}" y="${CASH - 39}" width="20" height="16" rx="2" fill="var(--pine)"/>` : '') +
+          (shock ? wide ? text(x, RESULT, result, middle) : result.replace(' a little', ' a little|').replace(/^spends (?!a)/, 'spends|').split('|').map((part, k) => text(x, RESULT + k * 17, part.trim(), middle)).join('') : text(x, RESULT, 'no change', middle));
+      }).join('');
+    const bars = $('spending'), w = bars.clientWidth, step = Math.min(14, w / 37);
+    bars.innerHTML = [[1.4, 'in the model', 'green'], [3.6, 'by the rule of thumb', 'rose']].map(([each, label, color], n) => {
+      const cut = Math.round(each * shock), y = n * 46 + 16;
+      return text(0, y, `<tspan class="strong">${cut}</tspan> ${label}`) + Array.from({ length: cut }, (_, k) => `<circle cx="${(k + 0.5) * step}" cy="${y + 14}" r="${step * 0.42}" fill="var(--${color})"/>`).join('');
     }).join('');
   };
   onInput('doors-lab', drawDoors);
