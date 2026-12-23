@@ -243,7 +243,7 @@ math { font-family: "STIX Two Math Subset", "STIX Two Math", math; font-size: 1.
 .work { list-style: none; padding: 0; }
 .work li { display: grid; grid-template-columns: minmax(0, 1fr) 13rem; gap: 0.25rem 2.5rem; padding: 1.1rem 0; border-top: 1px solid var(--rule); }
 .work p { margin: 0.2rem 0 0; max-width: 44rem; }
-.trap, .banks { margin: 1.25rem 0 0.75rem; max-width: 44rem; font-family: var(--font-sans); }
+.banks { margin: 1.25rem 0 0.75rem; max-width: 44rem; font-family: var(--font-sans); }
 .banks ul { list-style: none; margin: 0; padding: 0; }
 .banks .channels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem 1.5rem; margin-bottom: 1.75rem; border-top: 8px solid var(--pine); }
 .channels li { display: block; font-size: 0.9rem; line-height: 1.45; padding: 0.6rem 0 0; border: 0; }
@@ -258,11 +258,8 @@ math { font-family: "STIX Two Math Subset", "STIX Two Math", math; font-size: 1.
 .stakes .bar { display: flex; gap: 2px; height: 14px; background: var(--sage); }
 .stakes .bar i { background: var(--fill); }
 .stakes b { font-weight: 600; text-align: right; }
-.trap .title, .banks .title { font-size: 0.95rem; margin: 0 0 0.75rem; }
-.trap svg { display: block; width: 100%; height: 300px; }
-.trap svg text { font: 14px var(--font-sans); fill: var(--ink); }
-.trap svg .strong { font-weight: 600; }
-.trap figcaption, .banks figcaption { font-size: 0.85rem; color: var(--meta); margin-top: 0.6rem; }
+.banks .title { font-size: 0.95rem; margin: 0 0 0.75rem; }
+.banks figcaption { font-size: 0.85rem; color: var(--meta); margin-top: 0.6rem; }
 .home .work .by { font-family: var(--font-sans); font-size: 0.9rem; color: var(--meta); }
 .work h3 { font-family: var(--font-serif); font-size: 1.15rem; margin: 0; }
 .work .side { font-family: var(--font-sans); font-size: 0.9rem; color: var(--meta); }

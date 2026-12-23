@@ -92,39 +92,4 @@
     }).join('') + text(0, below - 10, 'Default that year');
   };
   new ResizeObserver(draw).observe(svg);
-
-  // The middle income trap (Figure 5 of the policy note). Income per effective worker, relative to
-  // the trap's steady state, moves by y' = target^(1 - alpha) * y^alpha, one step per generation.
-  const ALPHA = 0.3, THRESHOLD = 1.13, GENERATIONS = 4;
-  const TARGETS = [[1.165, '+17%', 'weak', 2], [1.245, '+24%', 'medium', 3], [1.346, '+35%', 'strong', 4.5]]; // mu = 0.3, 0.4, 0.5
-  const income = (start, target) => {
-    const out = [start];
-    while (out.length <= GENERATIONS) out.push(target ** (1 - ALPHA) * out[out.length - 1] ** ALPHA);
-    return out;
-  };
-  const trap = document.getElementById('trap');
-  const drawTrap = () => {
-    const W = trap.clientWidth, H = trap.clientHeight, L = 8, wide = W > 480, R = wide ? 180 : 120, up = 34, down = 34;
-    if (!W) return;
-    const px = g => L + (W - L - R) * g / GENERATIONS;
-    const py = v => up + (H - up - down) * (1.37 - v) / (1.37 - 0.97);
-    const text = (x, y, s, more = '') => `<text x="${x}" y="${y}" ${more}>${s}</text>`;
-    const route = (start, target, value, note, color, weight) => {
-      const points = income(start, target);
-      return `<polyline points="${points.map((v, g) => px(g) + ',' + py(v)).join(' ')}" fill="none" stroke="var(--${color})" stroke-width="${weight}" stroke-linejoin="round"/>` +
-        points.map((v, g) => `<circle cx="${px(g)}" cy="${py(v)}" r="4" fill="var(--${color})"><title>${g * 25} years: ${Math.round((v - 1) * 100)}% above the trap</title></circle>`).join('') +
-        text(W - R + 12, py(points[GENERATIONS]) + 5, `<tspan class="strong">${value}</tspan> ${note}`);
-    };
-    trap.innerHTML =
-      `<rect x="0" y="${py(THRESHOLD)}" width="${W - R + 4}" height="${H - down - py(THRESHOLD)}" fill="var(--rose)" fill-opacity=".18"/>` +
-      `<line x1="0" x2="${W - R + 4}" y1="${py(THRESHOLD)}" y2="${py(THRESHOLD)}" stroke="var(--ink)" stroke-dasharray="4 4"/>` +
-      text(W - R + 12, py(THRESHOLD) + 8, '<tspan class="strong">+13%</tspan> threshold') +
-      TARGETS.map(([target, value, note, weight]) => route(1.15, target, value, note + (wide ? ' schooling' : ''), 'green', weight)).join('') +
-      route(1.11, 1, '', 'the trap', 'crimson', 3) +
-      text(0, 14, 'Parents invest in education', 'class="strong" style="fill:var(--green)"') +
-      text(W - R - 4, py(1.082) + 5, 'Parents invest nothing extra', 'class="strong" text-anchor="end" style="fill:var(--crimson)"') +
-      ['Start', '25', '50', '75', '100 years'].map((s, g) =>
-        text(px(g), H - 8, s, `text-anchor="${g ? 'middle' : 'start'}" style="fill:var(--meta)"`)).join('');
-  };
-  new ResizeObserver(drawTrap).observe(trap);
 }
