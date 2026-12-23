@@ -29,11 +29,13 @@ The `.nojekyll` file disables GitHub's Jekyll preprocessing so files are served 
 
 ```
 index.html        introduction, key results, other work, reading list
-research.html     completed work + work in progress
+research.html     abstracts, papers, interactive figures: work in progress + completed
 cv.html           HTML CV (+ link to assets/pdf/cv.pdf)
 404.html          custom not-found page
 assets/css/site.css  the only stylesheet
-assets/js/home.js    the scripted charts on the home page
+assets/js/home.js      the scripted charts on the home page
+assets/js/research.js  the interactive figures on the research page
+assets/js/market.js    monthly returns and regimes, used by both
 assets/fonts/     self-hosted fonts (SIL Open Font License)
 assets/img/       portrait
 assets/pdf/       cv.pdf, paper PDFs, slide decks
@@ -41,8 +43,9 @@ assets/pdf/       cv.pdf, paper PDFs, slide decks
 
 ## Adding research
 
-Paste into `research.html`, in the list under `Completed` or `Work in progress`.
-When a paper is finished, move its `<li>` from the second list to the first.
+Paste into `research.html`, in the list under `Work in progress` or `Completed`, and add
+its link to the contents at the top of the page. A paper with an interactive figure has its
+own `<section class="band paper">` instead, with the script in `assets/js/research.js`.
 
 ```html
 <li id="paper-slug">
