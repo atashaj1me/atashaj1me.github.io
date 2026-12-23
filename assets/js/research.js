@@ -235,30 +235,44 @@
     }
     return years;
   };
+  const OWED = [95, 90, 85, 80, 75, 70, 65];
   const drawTiming = (now = AFTER) => {
-    const owes = +$('owes').value, length = +$('length').value, years = timeline(owes, length);
-    const end = years.find(y => y.equity < y.cutoff), svg = $('timing'), W = svg.clientWidth, H = svg.clientHeight;
+    const owes = +$('owes').value, length = +$('length').value, svg = $('timing'), W = svg.clientWidth;
+    const owners = OWED.map(owed => { const years = timeline(owed, length); return { owed, years, end: years.find(y => y.equity < y.cutoff) }; });
+    const { years, end } = owners.find(o => o.owed === owes), span = n => `${n} year${n > 1 ? 's' : ''}`;
+    const until = Math.min(now, end ? end.t : length + 2, AFTER), gone = end && until >= end.t, left = owners.filter(o => o.end).length;
     $('owes-out').textContent = owes;
-    $('length-out').textContent = `${length} year${length > 1 ? 's' : ''}`;
-    const last = Math.min(AFTER, end ? end.t : length + 3), until = Math.min(now, last);
-    $('timing-reading').textContent = until < last ? (until < 0.5 ? 'Prices rise, and the owner’s share of the house grows.' : until <= length + 0.5 ? 'The bust has arrived. Prices fall every year, and the house sinks.' : 'The bust is over, and prices rise again.') : end ? `The owner gives up in year ${end.t} of the bust. The more an owner owes, the sooner that year comes.`
-      : length < AFTER ? 'The bust ends in time. The limit drops back far below, and the owner keeps the house.' : 'The owner pays the loan down fast enough to stay above the limit for all twelve years.';
+    $('length-out').textContent = span(length);
+    $('timing-reading').textContent = now < 0.5 ? 'Prices rise, and the ground under the house grows.'
+      : now <= length + 0.5 && now < AFTER ? 'The bust has arrived. Prices fall every year and wash the ground away.'
+      : (end ? `This owner gives up in year ${end.t}. ` : length < AFTER ? 'The bust ends before the house sinks past the limit, so this owner keeps it. ' : 'This owner pays the loan down fast enough to stay above the limit. ') +
+        (left ? `In a bust of ${span(length)}, ${left} of the seven owners give${left > 1 ? '' : 's'} up, those with the largest loans first.` : `A bust of ${span(length)} is too short to push out any of the seven.`);
     if (!W) return;
-    const TOP = 45, LOW = -28, base = H - 26, x = t => (t - BEFORE + 0.5) / (AFTER - BEFORE + 1) * W, y = v => 22 + (TOP - v) / (TOP - LOW) * (base - 22);
-    const half = x(1) - x(0.5), k = Math.min(years.length - 2, Math.max(0, Math.floor(until) - BEFORE));
-    const share = Math.min(1, until - years[k].t), here = years[k].equity + (years[k + 1].equity - years[k].equity) * share;
-    const seen = years.filter(p => p.t <= until).map(p => `${x(p.t)},${y(p.equity)}`).concat(`${x(until)},${y(here)}`);
-    const gone = end && until >= end.t, cut = years[1 - BEFORE].cutoff;
-    svg.innerHTML = sea(y(0), W, base) +
-      `<rect x="${x(1) - half}" y="22" width="${(length) * 2 * half}" height="${base - 22}" fill="var(--rose)" fill-opacity=".22"/>` +
-      text(x(1) - half + 5, 15, 'Housing bust') +
-      `<path d="M${x(1) - half} ${base}V${y(cut)}H${x(length) + half}V${base}" fill="none" stroke="var(--crimson)" stroke-width="2.5" stroke-dasharray="6 4"/>` +
-      text(x(1) - half + 7, y(cut) + 19, 'Limit in the bust', 'class="strong"') +
-text(4, base - 23, 'Normal', 'class="small"') + text(4, base - 8, `limit: ↓${Math.round(-years[-BEFORE].cutoff)}`, 'class="small"') +
-      `<polyline points="${seen.join(' ')}" fill="none" stroke="var(--pine)" stroke-width="3"/>` +
-      house(x(until), y(here) - 12, 26, 26, gone ? 'crimson' : 'green', !gone) +
-      (gone ? text(x(until) + 20, y(here) - 14, 'Gives up', 'class="strong"') : '') +
-      [0, 4, 8, 12].map(t => text(t === AFTER ? W : x(t), H - 7, t ? `Year ${t}` : 'Today', `text-anchor="${t === AFTER ? 'end' : 'middle'}" class="quiet"`)).join('');
+    const BASE = 206, ROWS = 268, ROW = 25, bottom = ROWS + ROW * OWED.length, step = W / (AFTER - BEFORE + 1);
+    const x = t => (t - BEFORE + 0.5) * step, y = v => 54 + (36 - v) * 3.2, bust = x(0.5), over = x(length + 0.5), cut = y(years[1 - BEFORE].cutoff);
+    const k = Math.min(years.length - 2, Math.max(0, Math.floor(until) - BEFORE));
+    const here = years[k].equity + (years[k + 1].equity - years[k].equity) * Math.min(1, until - years[k].t);
+    const path = [`0,${y(years[0].equity)}`].concat(years.filter(p => p.t <= until).map(p => `${x(p.t)},${y(p.equity)}`), `${x(until)},${y(here)}`, `${Math.min(W, x(until) + 17)},${y(here)}`);
+    // The ground: the owner's share, cut off at the surface of the water.
+    const ground = `<clipPath id="dry"><rect width="${W}" height="${y(0)}"/></clipPath><path clip-path="url(#dry)" d="M0 ${BASE}L${path.join('L')}V${BASE}Z" fill="var(--mint)"/>`;
+    const rows = owners.map(({ owed, end }, n) => {
+      const top = ROWS + n * ROW, mid = top + ROW / 2, stop = Math.min(now, end ? end.t : AFTER), out = end && now >= end.t, on = owed === owes;
+      const edge = out ? x(end.t) : Math.min(W, x(stop) + step / 2);
+      return (on ? `<rect y="${top + 1}" width="${W}" height="${ROW - 2}" fill="var(--leaf)" fill-opacity=".55"/>` : '') +
+        text(4, mid + 5, W > 420 ? `Owes ${owed}` : owed, on ? 'class="strong"' : '') +
+        (edge > bust ? `<rect x="${bust}" y="${mid - 4}" width="${edge - bust - (out && end.t > 10 ? 66 : 0)}" height="8" fill="var(--${out ? 'rose' : 'green'})"/>` : '') +
+        (out ? `<rect x="${edge - 5}" y="${mid - 9}" width="5" height="18" fill="var(--crimson)"/>` +
+          (end.t < 11 ? text(edge + 6, mid + 5, `Year ${end.t}`, 'class="strong"') : text(edge - 12, mid + 5, `Year ${end.t}`, 'text-anchor="end" class="strong"')) : '');
+    }).join('');
+    svg.innerHTML = `<rect x="${bust}" y="22" width="${over - bust}" height="${bottom - 22}" fill="var(--rose)" fill-opacity=".2"/>` +
+      text(bust + 5, 15, `Housing bust, ${span(length)}`) + sea(y(0), W, BASE) + ground +
+      `<path d="M${bust} ${BASE}V${cut}H${over}V${BASE}" fill="none" stroke="var(--crimson)" stroke-width="2.5" stroke-dasharray="6 4"/>` +
+      text((length > 2 ? bust : over) + 7, cut + 19, W > 420 && length > 3 ? 'Limit in the bust' : 'Limit', 'class="strong"') +
+      (W > 420 ? text(4, BASE - 8, 'Limit: 86 below', 'class="small"') : '') +
+      house(Math.min(W - 18, x(until)), y(here) - 32, 30, 32, gone ? 'crimson' : 'green', !gone) +
+      [0, 4, 8, 12].filter(t => !gone || Math.abs(t - end.t) > 2).map(t => text(t === AFTER ? W : x(t), BASE + 18, t ? `Year ${t}` : 'Today', `text-anchor="${t === AFTER ? 'end' : 'middle'}" class="quiet"`)).join('') +
+      (gone ? `<rect x="${Math.min(W - 60, x(end.t) - 30)}" y="${BASE + 2}" width="60" height="22" fill="var(--crimson)"/>` + text(Math.min(W - 30, x(end.t)), BASE + 18, `Year ${end.t}`, 'text-anchor="middle" class="strong light"') : '') +
+      (W > 420 ? text(4, ROWS - 12, 'Seven owners in the same bust. Green: keeps the house.', 'class="strong"') : text(4, ROWS - 12, 'Owes', 'class="strong"') + text(bust + 7, ROWS - 12, 'Green: keeps the house', 'class="strong"')) + rows;
   };
   onInput('timing-lab', () => drawTiming());
   new ResizeObserver(() => drawTiming()).observe($('timing'));

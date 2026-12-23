@@ -349,7 +349,7 @@ math { font-family: "STIX Two Math Subset", "STIX Two Math", math; font-size: 1.
 .theory > h4 { grid-column: 1 / -1; font-family: var(--font-serif); font-size: 1.35rem; font-weight: 600; }
 .theory .lab h4 { font-size: 0.95rem; font-weight: 600; margin: 1rem 0 0.3rem; }
 #penalty { height: 298px; margin-bottom: 0.75rem; }
-#timing { height: 290px; margin-bottom: 0.75rem; }
+#timing { height: 446px; margin-bottom: 0.75rem; }
 #gates { height: 260px; margin-bottom: 1rem; }
 #doors { height: 232px; }
 #spending { height: 58px; }

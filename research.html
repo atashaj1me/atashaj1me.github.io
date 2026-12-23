@@ -124,17 +124,17 @@
       <figcaption>The bill of leaving is the default penalty that the paper derives in closed form for its benchmark, with its calibration, for an owner without savings who expects the state to last.</figcaption>
     </figure>
     <figure class="lab" id="timing-lab">
-      <p class="title"><strong>2. The bust sets the date when an owner gives up.</strong> The bill of leaving is also a limit: an owner whose house sinks below it is gone. When the bust arrives, the limit jumps up almost to the surface, and the house sinks until the two meet.</p>
+      <p class="title"><strong>2. The bust sets the date when an owner gives up.</strong> The ground under the house is the owner’s own share of it. In normal times an owner holds on even deep under water. In a bust the limit jumps up almost to the surface, and falling prices wash the ground away until the house sinks past it.</p>
       <div class="controls">
         <div class="play">
           <label for="owes">Owes, per 100 of house value <output id="owes-out" for="owes"></output></label>
           <button type="button" id="play-years">Play the years</button>
         </div>
-        <input type="range" id="owes" min="65" max="95" value="88">
+        <input type="range" id="owes" min="65" max="95" step="5" value="90">
         <label for="length">The bust lasts <output id="length-out" for="length"></output></label>
         <input type="range" id="length" min="1" max="12" value="8">
       </div>
-      <svg id="timing" role="img" aria-label="The owner’s share of the house over time, and the limit at which the owner gives up. The limit jumps up when the bust begins and falls back when it ends."></svg>
+      <svg id="timing" role="img" aria-label="Above, a house on ground that shrinks during the bust until the house sinks below a limit and the owner gives up. Below, on the same years, seven owners: the larger the loan, the earlier the year in which the owner gives up."></svg>
       <p class="reading" id="timing-reading" aria-live="polite"></p>
       <figcaption>Same benchmark, with an adjustable rate mortgage. The owner is 35 when the bust begins, the house is worth four years of income, and the owner always expects the current state to last. In normal times the limit lies 86 below the surface, off the chart. In the full model owners expect the bust to end, so many wait longer.</figcaption>
     </figure>
