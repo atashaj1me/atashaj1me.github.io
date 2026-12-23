@@ -21,7 +21,7 @@
   --leaf:    #A8CFB9;
   --sage:    #DDEDE3;
   --crimson: #A3142E;
-  --blush:   #EFC9CF;
+  --rose:    #E08E9C;
   --meta:    #4E655B;
   --rule:    #C4D6CB;
   --bg:      #FFFFFF;
@@ -238,9 +238,25 @@ math { font-family: "STIX Two Math Subset", "STIX Two Math", math; font-size: 1.
 .housing { background: var(--paper); }
 .housing .split { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 2rem clamp(2rem, 5vw, 4.5rem); align-items: center; }
 .housing figure { margin: 0; font-family: var(--font-sans); }
-.housing svg { display: block; width: 100%; height: 380px; overflow: visible; }
+.housing .title { margin: 0 0 1rem; font-size: 0.95rem; }
+/* A number line of equity: three zones, and under them the reach of each condition. It is also the chart's key. */
+.equity { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 2px; font-size: 0.85rem; line-height: 1.35; margin-bottom: 1.75rem; }
+.equity span { padding-right: 0.5rem; }
+.equity .deep, .equity .under, .equity .safe { border-top: 14px solid; padding-top: 0.4rem; color: var(--ink); }
+.equity .deep { border-color: var(--crimson); }
+.equity .under { border-color: var(--rose); }
+.equity .safe { border-color: var(--green); }
+.equity .sufficient, .equity .necessary { grid-column-start: 1; margin-top: 0.6rem; padding: 0; font-weight: 600; text-align: center; }
+.equity .sufficient::before, .equity .necessary::before { content: ""; display: block; height: 0.45rem; margin-bottom: 0.25rem; border: 1px solid var(--ink); border-top: 0; }
+.equity .necessary { grid-column-end: span 2; }
+.housing svg { display: block; width: 100%; overflow: visible; }
 .housing svg text { font: 14px var(--font-sans); fill: var(--ink); }
 .housing svg .strong { font-weight: 600; }
+.housing h3 { margin: 1.5rem 0 0.25rem; }
+.housing h3 + p { margin-top: 0; }
+.housing .equation { margin: 0.75rem 0; }
+.housing .note { font-size: 0.9rem; color: var(--meta); }
+.housing .note sub { line-height: 0; }
 .housing figcaption { font-size: 0.85rem; color: var(--meta); margin-top: 0.75rem; }
 
 .about { background: var(--pine); color: #fff; }

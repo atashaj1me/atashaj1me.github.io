@@ -125,25 +125,51 @@
   <section class="band housing">
     <div class="split">
       <figure>
-        <svg id="bust" role="img" aria-label="Share of mortgage holders by year. Underwater: 20, 58, 73, and 73 percent in the four bust years, then falling to 12 percent. Able to refinance without cash: 72, 27, 19, and 25 percent, then rising to 82 percent. Defaulting in the year: about 4, 4, 15, and 17 percent in the bust."></svg>
-        <figcaption>
-          Share of mortgage holders each year. <strong style="color:var(--crimson)">Pale bars</strong> are underwater, meaning
-          that selling the house would not repay the loan. <strong style="color:var(--crimson)">Solid bars</strong> default that year.
-          The <strong style="color:var(--green)">green line</strong> can refinance without adding cash.
-          Simulation of a simplified version of the model, not an estimate.
-        </figcaption>
+        <p class="title"><strong>Simulated housing bust.</strong> 100 mortgage holders in each year, by equity in their house</p>
+        <div class="equity">
+          <span class="deep">Would default if the bust never ended</span>
+          <span class="under">Underwater, may default</span>
+          <span class="safe">Never defaults</span>
+          <span class="sufficient">Sufficient condition</span>
+          <span class="necessary">Necessary condition</span>
+        </div>
+        <svg id="bust" role="img" aria-label="Of 100 mortgage holders in each of the four bust years, 20, 57, 73, and 73 meet the necessary condition for default; 8, 24, 42, and 48 meet the sufficient condition; and 4, 4, 15, and 17 default that year."></svg>
+        <figcaption>Simulation of a simplified version of the model, not an estimate.</figcaption>
       </figure>
       <div>
         <h2 id="housing-title">In a housing bust, far more households are underwater than default</h2>
         <p>
-          After four years of falling prices, real house prices end 26% below normal and about 73% of mortgage
-          holders are underwater. Only 17% default that year. Many of the others wait, because they expect the
-          bust to end.
+          By the fourth year real house prices are 26% below normal, and 73 of every 100 mortgage holders are
+          underwater. Only 17 default that year. Many of the others wait, because they expect the bust to end.
+        </p>
+        <h3>Necessary condition</h3>
+        <p>A household that could repay its loan by selling never defaults, whatever its income. Default requires</p>
+        <div class="equation">
+          <math display="block" aria-label="1 minus kappa, times V t, minus B t, is less than 0">
+            <mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>κ</mi><mo stretchy="false">)</mo><msub><mi>V</mi><mi>t</mi></msub><mo>−</mo><msub><mi>B</mi><mi>t</mi></msub><mo>&lt;</mo><mn>0</mn>
+          </math>
+        </div>
+        <h3>Sufficient condition</h3>
+        <p>
+          In a benchmark without risk or frictions, where the state lasts forever, a household defaults once its
+          negative equity outweighs what default costs it: living as a renter for life, plus a direct cost.
+        </p>
+        <div class="equation">
+          <math display="block" aria-label="V t minus B t is less than minus the sum of, 1 minus q to the theta, times W t, and q to the theta times kappa def times y t">
+            <msub><mi>V</mi><mi>t</mi></msub><mo>−</mo><msub><mi>B</mi><mi>t</mi></msub><mo>&lt;</mo><mo form="prefix">−</mo>
+            <mrow><mo stretchy="false">[</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msup><mi>q</mi><mi>θ</mi></msup><mo stretchy="false">)</mo><msub><mi>W</mi><mi>t</mi></msub><mo>+</mo><msup><mi>q</mi><mi>θ</mi></msup><msub><mi>κ</mi><mtext>def</mtext></msub><msub><mi>y</mi><mi>t</mi></msub><mo stretchy="false">]</mo></mrow>
+          </math>
+        </div>
+        <p class="note">
+          <i>V</i> is the value of the house, <i>B</i> the balance due, <i>κ</i> the selling cost, <i>W</i> lifetime
+          resources, <i>y</i> income, <i>θ</i> the housing share of spending, and <i>κ</i><sub>def</sub><i>y</i> the
+          direct cost of default. <i>q</i> is the cost of owning relative to renting, capped at one. In a bust it
+          is one, and only the direct cost remains.
         </p>
         <p>
-          <strong>For policy,</strong> the same fall in prices does two things at once. It pushes some
-          households toward default and leaves others unable to refinance without adding cash, so a cut in
-          mortgage rates reaches fewer of the people it is meant to help.
+          <strong>For policy,</strong> the same fall in prices also blocks refinancing. The share of mortgage holders
+          who can refinance without adding cash drops from 72% to 19%, so a cut in mortgage rates reaches fewer of
+          the people it is meant to help.
         </p>
         <p class="source"><cite>A Model of Households’ Housing Choice</cite>. Working draft, December 2026.</p>
       </div>

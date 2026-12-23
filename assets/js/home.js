@@ -56,33 +56,40 @@
   });
   show();
 
-  // Mortgage holders in a simulated four-year bust, percent of mortgage holders by year (Figure 4 of the housing draft).
-  const UNDERWATER = [20, 58, 73, 73, 46, 35, 26, 12];
-  const REFINANCE = [72, 27, 19, 25, 36, 54, 67, 82];
-  const DEFAULTS = [4, 4.5, 15, 17, 0.3, 5.3, 0.7, 0.1];
+  // A simulated four-year bust, per 100 mortgage holders in each year (Figure 4 of the housing draft).
+  // The sufficient condition in years 2 and 3 was read off the figure; the text gives years 1 and 4.
+  const NECESSARY = [20, 57, 73, 73];
+  const SUFFICIENT = [8, 24, 42, 48];
+  const DEFAULTS = [4, 4, 15, 17];
   const svg = document.getElementById('bust');
   const draw = () => {
-    const W = svg.clientWidth, H = svg.clientHeight, L = 4, R = 4, up = 34, down = 48;
+    const W = svg.clientWidth;
     if (!W) return;
-    const step = (W - L - R) / 8, bar = step * 0.62;
-    const cx = i => L + step * (i + 0.5);
-    const cy = v => up + (H - up - down) * (1 - v / 90);
-    const text = (px, py, s, more = '') => `<text x="${px}" y="${py}" text-anchor="middle" ${more}>${s}</text>`;
-    const rect = (i, v, fill) => `<rect x="${cx(i) - bar / 2}" y="${cy(v)}" width="${bar}" height="${cy(0) - cy(v)}" fill="${fill}"/>`;
-    const crimson = 'class="strong" style="fill:var(--crimson)"', green = 'class="strong" style="fill:var(--green)"';
-    svg.innerHTML =
-      `<rect x="${L}" y="0" width="${step * 4}" height="${cy(0)}" fill="var(--sage)"/>` +
-      text(L + step * 2, 20, 'Prices falling', 'class="strong"') + text(L + step * 6, 20, 'Back to normal', 'class="strong"') +
-      UNDERWATER.map((v, i) => rect(i, v, 'var(--blush)')).join('') +
-      DEFAULTS.map((v, i) => rect(i, v, 'var(--crimson)')).join('') +
-      `<line x1="${L}" x2="${W - R}" y1="${cy(0)}" y2="${cy(0)}" stroke="var(--ink)"/>` +
-      `<polyline points="${REFINANCE.map((v, i) => cx(i) + ',' + cy(v)).join(' ')}" fill="none" stroke="var(--green)" stroke-width="3" stroke-linejoin="round"/>` +
-      REFINANCE.map((v, i) => `<circle cx="${cx(i)}" cy="${cy(v)}" r="4.5" fill="var(--green)"/>`).join('') +
-      text(cx(0), cy(72) - 12, '72%', green) + text(cx(7), cy(82) - 12, '82%', green) +
-      text(cx(2), cy(73) - 8, '73%', crimson) + text(cx(3), cy(73) - 8, '73%', crimson) +
-      text(cx(2), cy(15) + 18, '15%', 'class="strong" style="fill:#fff"') + text(cx(3), cy(17) + 18, '17%', 'class="strong" style="fill:#fff"') +
-      UNDERWATER.map((v, i) => text(cx(i), cy(0) + 20, i + 1)).join('') +
-      text(W / 2, H - 6, 'Year', 'style="fill:var(--meta)"');
+    const words = W > 480 ? 62 : 0, gap = W > 480 ? 38 : 28;
+    const cell = Math.min(16.5, (W - words - 4 * gap) / 20), size = cell - 2.5;
+    const top = 26, base = top + 20 * cell, below = base + 36;
+    const left = year => year * (5 * cell + gap);
+    const house = (px, py, fill) =>
+      `<path transform="translate(${px} ${py}) scale(${size})" d="M.5 0L1 .42V1H0V.42Z" fill="var(--${fill})"/>`;
+    const text = (px, py, s, more = '') => `<text x="${px}" y="${py}" ${more}>${s}</text>`;
+    const level = (year, n, name) => {
+      const py = base - Math.ceil(n / 5) * cell - 1, px = left(year) + 5 * cell;
+      return `<line x1="${left(year) - 2}" x2="${px + 22}" y1="${py}" y2="${py}" stroke="var(--ink)"/>` +
+        text(px + 3, py + 15, n, 'class="strong"') + (words && year === 3 ? text(px + 26, py + 5, name) : '');
+    };
+    svg.style.height = below + 4 * cell + 'px';
+    svg.innerHTML = [0, 1, 2, 3].map(year => {
+      let out = `<g><title>Year ${year + 1}: ${NECESSARY[year]} of 100 meet the necessary condition, ${SUFFICIENT[year]} the sufficient condition, and ${DEFAULTS[year]} default.</title>`;
+      out += text(left(year), 14, 'Year ' + (year + 1), 'class="strong"');
+      for (let n = 0; n < 100; n++) {
+        const fill = n < SUFFICIENT[year] ? 'crimson' : n < NECESSARY[year] ? 'rose' : 'green';
+        out += house(left(year) + n % 5 * cell, base - (Math.floor(n / 5) + 1) * cell, fill);
+      }
+      for (let n = 0; n < DEFAULTS[year]; n++)
+        out += house(left(year) + n % 5 * cell, below + Math.floor(n / 5) * cell, 'ink');
+      return out + text(left(year) + 5 * cell + 3, below + cell - 2, DEFAULTS[year], 'class="strong"') +
+        level(year, NECESSARY[year], 'necessary') + level(year, SUFFICIENT[year], 'sufficient') + '</g>';
+    }).join('') + text(0, below - 10, 'Default that year');
   };
   const resize = new ResizeObserver(draw);
   resize.observe(svg);
