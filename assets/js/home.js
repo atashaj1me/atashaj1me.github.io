@@ -1,5 +1,5 @@
 // Homepage figures. No dependencies.
-// Source: the figures and tables of the two working drafts featured on the page.
+// Source: the figures and tables of the papers featured on the page.
 // RETURNS and the probabilities were read off Figure 3 of the regime-switching draft, so
 // they are approximate. Replace them with the series from the estimation code when available.
 {
@@ -91,6 +91,38 @@
         level(year, NECESSARY[year], 'necessary') + level(year, SUFFICIENT[year], 'sufficient') + '</g>';
     }).join('') + text(0, below - 10, 'Default that year');
   };
-  const resize = new ResizeObserver(draw);
-  resize.observe(svg);
+  new ResizeObserver(draw).observe(svg);
+
+  // The middle income trap (Figure 5 of the policy note). Income per effective worker, relative to
+  // the trap's steady state, moves by y' = target^(1 - alpha) * y^alpha, one step per generation.
+  const ALPHA = 0.3, THRESHOLD = 1.13, GENERATIONS = 4;
+  const TARGETS = [[1.165, '1.17', 'μ = 0.3'], [1.245, '1.24', 'μ = 0.4'], [1.346, '1.35', 'μ = 0.5']];
+  const income = (start, target) => {
+    const out = [start];
+    while (out.length <= GENERATIONS) out.push(target ** (1 - ALPHA) * out[out.length - 1] ** ALPHA);
+    return out;
+  };
+  const trap = document.getElementById('trap');
+  const drawTrap = () => {
+    const W = trap.clientWidth, H = trap.clientHeight, L = 8, R = 112, up = 14, down = 34;
+    if (!W) return;
+    const px = g => L + (W - L - R) * g / GENERATIONS;
+    const py = v => up + (H - up - down) * (1.37 - v) / (1.37 - 0.97);
+    const text = (x, y, s, more = '') => `<text x="${x}" y="${y}" ${more}>${s}</text>`;
+    const route = (start, target, value, note, color) => {
+      const points = income(start, target);
+      return `<polyline points="${points.map((v, g) => px(g) + ',' + py(v)).join(' ')}" fill="none" stroke="var(--${color})" stroke-width="2.5" stroke-linejoin="round"/>` +
+        points.map((v, g) => `<circle cx="${px(g)}" cy="${py(v)}" r="4" fill="var(--${color})"><title>${g * 25} years: ${v.toFixed(2)}</title></circle>`).join('') +
+        text(W - R + 12, py(points[GENERATIONS]) + 5, `<tspan class="strong">${value}</tspan> ${note}`);
+    };
+    trap.innerHTML =
+      `<rect x="0" y="${py(THRESHOLD)}" width="${W - R + 4}" height="${H - down - py(THRESHOLD)}" fill="var(--rose)" fill-opacity=".18"/>` +
+      `<line x1="0" x2="${W - R + 4}" y1="${py(THRESHOLD)}" y2="${py(THRESHOLD)}" stroke="var(--ink)" stroke-dasharray="4 4"/>` +
+      text(W - R + 12, py(THRESHOLD) + 8, '<tspan class="strong">1.13</tspan> threshold') +
+      TARGETS.map(([target, value, note]) => route(1.15, target, value, note, 'green')).join('') +
+      route(1.11, 1, '1.00', 'the trap', 'crimson') +
+      ['Start', '25', '50', '75', '100 years'].map((s, g) =>
+        text(px(g), H - 8, s, `text-anchor="${g ? 'middle' : 'start'}" style="fill:var(--meta)"`)).join('');
+  };
+  new ResizeObserver(drawTrap).observe(trap);
 }

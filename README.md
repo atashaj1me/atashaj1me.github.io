@@ -33,7 +33,7 @@ research.html     completed work + work in progress
 cv.html           HTML CV (+ link to assets/pdf/cv.pdf)
 404.html          custom not-found page
 assets/css/site.css  the only stylesheet
-assets/js/home.js    the two charts on the home page
+assets/js/home.js    the three charts on the home page
 assets/fonts/     self-hosted fonts (SIL Open Font License)
 assets/img/       portrait
 assets/pdf/       cv.pdf, paper PDFs, slide decks
