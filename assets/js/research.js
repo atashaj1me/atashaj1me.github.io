@@ -459,10 +459,11 @@
       (step === 'em' ? arrow(column * 4.5, top - r - 4, column * 0.5, top - r - 4, 'crimson', 3, 40 / (4 * column)) : '') +
       text(0, 14, step === 'em' ? 'Repeat' : 'Hidden regime: odds of turbulence in red', 'class="strong"') + text(0, low + 48, `Data we see: ${W > 340 ? 'stock ' : ''}return, ${W > 340 ? 'Treasury ' : ''}yield, inflation`, 'class="strong"');
   };
-  onInput('regime-lab', () => { drawMethod(); drawRegime(); });
+  onInput('regime-lab', drawRegime);
+  onInput('method-lab', () => drawMethod());
   new ResizeObserver(() => drawMethod()).observe($('method'));
   // The filter learns the months forward, the smoother corrects them backward, and EM sharpens them all.
-  onPlay('play-method', 'regime-lab', t => {
+  onPlay('play-method', 'method-lab', t => {
     const [filter, smoother, em] = ['filter', 'smoother', 'em'].map(name => METHOD[name][0]), k = Math.floor(t / 0.7);
     choose('method', k < 7 ? 'filter' : k < 14 ? 'smoother' : 'em');
     drawMethod(filter.map((odds, i) => k < 7 ? (i < k ? odds : null) : k < 14 ? (i > 11 - k ? smoother[i] : odds) :
@@ -505,7 +506,7 @@
     return shown < MONTHS;
   });
 
-  // How the model is built, in four pictures.
+  // How the model is built, in five pictures. The third, the method, is drawn above.
   const SHORT = { 1: 'Near-zero', 2: 'Ordinary', 3: 'Turbulence' };
   const NUMBERS = [1, 2, 3], bold2 = `${middle} class="strong"`;
   // One step of the chain: the odds of each regime a month later, P transposed times the odds (Lemma 2.1).
