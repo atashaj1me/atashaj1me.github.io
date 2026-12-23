@@ -96,7 +96,7 @@
   // The middle income trap (Figure 5 of the policy note). Income per effective worker, relative to
   // the trap's steady state, moves by y' = target^(1 - alpha) * y^alpha, one step per generation.
   const ALPHA = 0.3, THRESHOLD = 1.13, GENERATIONS = 4;
-  const TARGETS = [[1.165, '1.17', 'μ = 0.3'], [1.245, '1.24', 'μ = 0.4'], [1.346, '1.35', 'μ = 0.5']];
+  const TARGETS = [[1.165, '1.17', 'weak'], [1.245, '1.24', 'medium'], [1.346, '1.35', 'strong']]; // mu = 0.3, 0.4, 0.5
   const income = (start, target) => {
     const out = [start];
     while (out.length <= GENERATIONS) out.push(target ** (1 - ALPHA) * out[out.length - 1] ** ALPHA);
@@ -104,7 +104,7 @@
   };
   const trap = document.getElementById('trap');
   const drawTrap = () => {
-    const W = trap.clientWidth, H = trap.clientHeight, L = 8, R = 112, up = 14, down = 34;
+    const W = trap.clientWidth, H = trap.clientHeight, L = 8, wide = W > 480, R = wide ? 160 : 112, up = 14, down = 34;
     if (!W) return;
     const px = g => L + (W - L - R) * g / GENERATIONS;
     const py = v => up + (H - up - down) * (1.37 - v) / (1.37 - 0.97);
@@ -119,7 +119,7 @@
       `<rect x="0" y="${py(THRESHOLD)}" width="${W - R + 4}" height="${H - down - py(THRESHOLD)}" fill="var(--rose)" fill-opacity=".18"/>` +
       `<line x1="0" x2="${W - R + 4}" y1="${py(THRESHOLD)}" y2="${py(THRESHOLD)}" stroke="var(--ink)" stroke-dasharray="4 4"/>` +
       text(W - R + 12, py(THRESHOLD) + 8, '<tspan class="strong">1.13</tspan> threshold') +
-      TARGETS.map(([target, value, note]) => route(1.15, target, value, note, 'green')).join('') +
+      TARGETS.map(([target, value, note]) => route(1.15, target, value, note + (wide ? ' schooling' : ''), 'green')).join('') +
       route(1.11, 1, '1.00', 'the trap', 'crimson') +
       ['Start', '25', '50', '75', '100 years'].map((s, g) =>
         text(px(g), H - 8, s, `text-anchor="${g ? 'middle' : 'start'}" style="fill:var(--meta)"`)).join('');

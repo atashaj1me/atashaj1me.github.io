@@ -197,9 +197,9 @@ cite { font-style: italic; }
 .hero .thesis { font-size: clamp(1.15rem, 1.05rem + 0.4vw, 1.3rem); line-height: 1.45; color: var(--green); max-width: 52ch; margin: 0 0 0.9rem; }
 .hero .bio { max-width: 62ch; }
 /* The name in Han characters, set vertically at the height of the photo */
-.portrait { --w: clamp(180px, 21vw, 260px); display: flex; gap: calc(var(--w) * 0.1); }
+.portrait { --w: clamp(180px, 21vw, 260px); display: flex; align-items: flex-end; gap: calc(var(--w) * 0.08); }
 .portrait img { width: var(--w); aspect-ratio: 4 / 5; object-fit: cover; }
-.portrait .han { writing-mode: vertical-rl; font-size: calc(var(--w) * 1.25 / 3); line-height: 1; color: var(--pine); }
+.portrait .han { writing-mode: vertical-rl; font-size: calc(var(--w) * 0.17); line-height: 1; letter-spacing: 0.2em; margin-bottom: -0.2em; color: var(--pine); }
 .actions { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; align-items: center; font-family: var(--font-sans); font-size: 0.95rem; margin: 1.25rem 0 0; }
 .actions a { padding: 0.6rem 0; }
 .actions .button { background: var(--pine); color: #fff; text-decoration: none; padding: 0.6rem 1.2rem; }
@@ -254,17 +254,15 @@ math { font-family: "STIX Two Math Subset", "STIX Two Math", math; font-size: 1.
 .housing svg .strong { font-weight: 600; }
 .housing h3 { margin: 1.5rem 0 0.25rem; }
 .housing h3 + p { margin-top: 0; }
-.housing .equation { margin: 0.75rem 0; }
-.housing .note { font-size: 0.9rem; color: var(--meta); }
-.housing .note sub { line-height: 0; }
+.housing h3 + p + p { margin-top: 1.5rem; }
 .housing figcaption { font-size: 0.85rem; color: var(--meta); margin-top: 0.75rem; }
 
 .about { background: var(--pine); color: #fff; }
 .about h2, .about h3 { color: #fff; }
-.home .about h2 + p { max-width: 44rem; }
+.about h2 + p { text-wrap: balance; }
 .idioms { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 2.5rem clamp(2rem, 5vw, 4.5rem); margin-top: 2.25rem; }
 .idioms figure { margin: 0; }
-.idioms .han { display: block; font-size: clamp(3.4rem, 2rem + 6vw, 5.6rem); line-height: 1.12; margin-bottom: 1rem; }
+.idioms .han { display: block; font-size: clamp(2.6rem, 2rem + 2.5vw, 3.9rem); line-height: 1.15; margin-bottom: 1rem; }
 .idioms p { max-width: 30rem; }
 .expertise { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem clamp(1.5rem, 4vw, 3.5rem); margin-top: 2.5rem; padding-top: 1.75rem; border-top: 1px solid var(--green); }
 .expertise p { margin: 0; color: var(--sage); }
