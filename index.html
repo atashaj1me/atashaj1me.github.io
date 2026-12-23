@@ -53,12 +53,13 @@
 
   <section aria-labelledby="regimes-title">
     <figure class="market">
+      <p class="title"><strong>US stock market.</strong> Monthly S&amp;P 500 returns, February 2006 to November 2026, shaded by regime</p>
       <div class="events" aria-hidden="true">
         <span style="left:11.4%">2008<span class="long" style="position:static"> crisis</span></span>
         <span style="left:67.8%">Covid<span class="long" style="position:static">-19</span></span>
         <span style="left:79.6%">2022<span class="long" style="position:static"> bear market</span></span>
       </div>
-      <div class="plot" id="plot" role="img" aria-label="Monthly S&amp;P 500 returns from February 2006 to November 2026, shaded by the most likely regime. Turbulence covers September 2007 to March 2009, February to April 2020, and October 2021 to June 2023, with three short spells in 2011, 2020, and 2021.">
+      <div class="plot" id="plot" role="img" aria-label="US stock market: monthly S&amp;P 500 returns from February 2006 to November 2026, shaded by the most likely regime. Turbulence covers September 2007 to March 2009, February to April 2020, and October 2021 to June 2023, with three short spells in 2011, 2020, and 2021.">
         <span class="tick" data-v="10">+10%</span>
         <span class="tick" data-v="-10">−10%</span>
         <span class="long" style="left:34.8%">Near-zero rates</span>
@@ -78,9 +79,9 @@
     <div class="band">
       <div class="regimes">
         <div>
-          <h2 id="regimes-title">The stock market spends about one month in five in turbulence</h2>
+          <h2 id="regimes-title">The US stock market spends about one month in five in turbulence</h2>
           <p>
-            The model sees only three series: monthly S&amp;P 500 returns, the one-year Treasury yield, and core
+            The model sees only three US series: monthly S&amp;P 500 returns, the one-year Treasury yield, and core
             inflation. Nobody tells it when a crisis happened. It still places 2008, Covid-19, and 2022 in the
             same turbulent regime, where stocks lose money on average and swing almost twice as much.
           </p>
@@ -100,9 +101,9 @@
               <tr><th scope="col"><span hidden>Measure</span></th><th scope="col" style="--c:var(--sage)">Near-zero rates</th><th scope="col" style="--c:var(--leaf)">Ordinary expansion</th><th scope="col" style="--c:var(--crimson)">Turbulence</th></tr>
             </thead>
             <tbody>
-              <tr><th scope="row">Average stock return, per month</th><td>+1.84%</td><td>+0.82%</td><td class="bad">−1.45%</td></tr>
+              <tr><th scope="row">Average US stock return, per month</th><td>+1.84%</td><td>+0.82%</td><td class="bad">−1.45%</td></tr>
               <tr><th scope="row">Volatility, per month</th><td>3.4%</td><td>3.5%</td><td class="bad">6.5%</td></tr>
-              <tr><th scope="row">One-year Treasury yield</th><td>0.35%</td><td>2.78%</td><td>2.08%</td></tr>
+              <tr><th scope="row">One-year US Treasury yield</th><td>0.35%</td><td>2.78%</td><td>2.08%</td></tr>
               <tr><th scope="row">Share of months in the long run</th><td>31%</td><td>50%</td><td>19%</td></tr>
             </tbody>
           </table>
@@ -115,7 +116,7 @@
               <msub><mi>ε</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mi>t</mi></msub><mo>∼</mo><mi>N</mi><mo stretchy="false">(</mo><mn>0</mn><mo>,</mo><msub><mi mathvariant="normal">Σ</mi><msub><mi>s</mi><mi>t</mi></msub></msub><mo stretchy="false">)</mo>
             </math>
           </div>
-          <p class="source">The hidden regime follows a three-state Markov chain. Estimated on 250 months with the Hamilton filter, the Kim smoother, and the EM algorithm.</p>
+          <p class="source">The hidden regime follows a three-state Markov chain. Estimated on 250 months of US data with the Hamilton filter, the Kim smoother, and the EM algorithm.</p>
         </div>
       </div>
     </div>

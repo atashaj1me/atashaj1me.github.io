@@ -208,6 +208,7 @@ cite { font-style: italic; }
 
 /* Regime timeline: a full-width field shaded by the most likely regime */
 .market { margin: 0; font-family: var(--font-sans); }
+.market .title { margin: 0 0 0.5rem; padding-inline: max(1.25rem, 4vw, 50vw - 570px); font-size: 0.95rem; }
 .market .events, .market .years { position: relative; height: 1.7rem; font-size: 0.85rem; }
 .market .events span, .market .years span { position: absolute; transform: translateX(-50%); white-space: nowrap; line-height: 1.7rem; }
 .market .events span { color: var(--crimson); font-weight: 600; }
