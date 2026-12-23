@@ -139,35 +139,7 @@ hr { border: 0; border-top: 1px solid var(--rule); margin: 2rem 0; }
 
 cite { font-style: italic; }
 
-/* ----- Components ----- */
-.affil {
-  font-family: var(--font-sans);
-  font-size: 0.95rem;
-  color: var(--meta);
-  margin: 0 0 1.25rem;
-}
-
-.paper { margin: 0 0 1.75rem; }
-.paper .title { font-weight: 700; }
-.paper .authors { color: var(--ink); }
-.paper .meta {
-  display: block;
-  font-family: var(--font-sans);
-  font-size: 0.8rem;
-  color: var(--meta);
-  letter-spacing: 0.03em;
-  margin: 0.15rem 0 0.4rem;
-}
-.paper .abstract { margin: 0.25rem 0 0.4rem; }
-.paper .links {
-  font-family: var(--font-sans);
-  font-size: 0.8rem;
-  letter-spacing: 0.03em;
-}
-.paper .links a { margin-right: 0.75rem; }
-.status { font-style: italic; color: var(--meta); }
-
-/* ----- Home and Research ----- */
+/* ----- Home, Research, and CV ----- */
 .home header.site .inner, .home footer.site .inner, .home .band > * { max-width: 1140px; margin-inline: auto; }
 .home .band { padding: clamp(2.5rem, 5vw, 4.5rem) max(1.25rem, 4vw); }
 .home header.site { padding-inline: max(1.25rem, 4vw); }
@@ -188,6 +160,7 @@ cite { font-style: italic; }
 .home h3 { font-size: 1rem; margin: 0 0 0.35rem; }
 .home .source { font-family: var(--font-sans); font-size: 0.85rem; color: var(--meta); margin-block: 0; }
 .home .source cite { font-style: normal; }
+.home .band > p + h2 { margin-top: 2.25rem; }
 .han { font-family: var(--font-han); font-weight: 500; white-space: nowrap; }
 
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2rem clamp(2rem, 6vw, 5.5rem); align-items: center; }
@@ -270,12 +243,26 @@ math { font-family: "STIX Two Math Subset", "STIX Two Math", math; font-size: 1.
 .work { list-style: none; padding: 0; }
 .work li { display: grid; grid-template-columns: minmax(0, 1fr) 13rem; gap: 0.25rem 2.5rem; padding: 1.1rem 0; border-top: 1px solid var(--rule); }
 .work p { margin: 0.2rem 0 0; max-width: 44rem; }
-.trap { margin: 1.25rem 0 0.75rem; max-width: 44rem; font-family: var(--font-sans); }
-.trap .title { font-size: 0.95rem; margin: 0 0 0.75rem; }
+.trap, .banks { margin: 1.25rem 0 0.75rem; max-width: 44rem; font-family: var(--font-sans); }
+.banks ul { list-style: none; margin: 0; padding: 0; }
+.banks .channels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem 1.5rem; margin-bottom: 1.75rem; border-top: 8px solid var(--pine); }
+.channels li { display: block; font-size: 0.9rem; line-height: 1.45; padding: 0.6rem 0 0; border: 0; }
+.channels b { display: block; }
+.banks .key { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; font-size: 0.85rem; margin: 0 0 0.5rem; }
+.key span::before { content: ""; display: inline-block; width: 0.75rem; height: 0.75rem; margin-right: 0.4rem; background: var(--fill); }
+.banks .huijin { --fill: var(--crimson); }
+.banks .mof { --fill: #6FAF8C; }
+.banks .other { --fill: var(--pine); }
+.banks .stakes li { display: grid; grid-template-columns: 14rem minmax(0, 1fr) 2.75rem; gap: 0 0.75rem; align-items: center; padding: 0.2rem 0; border: 0; font-size: 0.9rem; }
+.banks .stakes .group { display: block; font-weight: 600; padding-top: 0.7rem; }
+.stakes .bar { display: flex; gap: 2px; height: 14px; background: var(--sage); }
+.stakes .bar i { background: var(--fill); }
+.stakes b { font-weight: 600; text-align: right; }
+.trap .title, .banks .title { font-size: 0.95rem; margin: 0 0 0.75rem; }
 .trap svg { display: block; width: 100%; height: 300px; }
 .trap svg text { font: 14px var(--font-sans); fill: var(--ink); }
 .trap svg .strong { font-weight: 600; }
-.trap figcaption { font-size: 0.85rem; color: var(--meta); margin-top: 0.6rem; }
+.trap figcaption, .banks figcaption { font-size: 0.85rem; color: var(--meta); margin-top: 0.6rem; }
 .home .work .by { font-family: var(--font-sans); font-size: 0.9rem; color: var(--meta); }
 .work h3 { font-family: var(--font-serif); font-size: 1.15rem; margin: 0; }
 .work .side { font-family: var(--font-sans); font-size: 0.9rem; color: var(--meta); }
@@ -307,6 +294,9 @@ math { font-family: "STIX Two Math Subset", "STIX Two Math", math; font-size: 1.
   .home footer .end { text-align: left; }
 }
 @media (max-width: 600px) {
+  .banks .channels { grid-template-columns: minmax(0, 1fr); gap: 0.25rem; }
+  .banks .stakes li { grid-template-columns: minmax(0, 1fr) 2.75rem; }
+  .stakes li > span:first-child { grid-column: 1 / -1; }
   .hero { grid-template-columns: minmax(0, 1fr); }
   .portrait { --w: 150px; order: -1; }
   .work li { grid-template-columns: minmax(0, 1fr); }
