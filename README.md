@@ -28,99 +28,42 @@ The `.nojekyll` file disables GitHub's Jekyll preprocessing so files are served 
 ## File map
 
 ```
-index.html        bio + featured paper + reading list
-research.html     working papers + coursework
-wip.html          drafts in progress
-notes.html        investment memos (titles + mailto)
-blog/index.html   blog post index
-blog/YYYY-MM-DD-slug.html  individual posts
+index.html        introduction, key results, other work, reading list
+research.html     completed work + work in progress
 cv.html           HTML CV (+ link to assets/pdf/cv.pdf)
 404.html          custom not-found page
 assets/css/site.css  the only stylesheet
-assets/img/       headshot + figures
+assets/js/home.js    the two charts on the home page
+assets/fonts/     self-hosted fonts (SIL Open Font License)
+assets/img/       portrait
 assets/pdf/       cv.pdf, paper PDFs, slide decks
 ```
 
-## Adding content (copy-paste templates)
+## Adding research
 
-### A new working paper — paste into `research.html`, under `Working papers`
-
-```html
-<div class="paper">
-  <span class="title">Title here</span>
-  <span class="meta">Working paper · 2026 · with Coauthor</span>
-  <p class="abstract">Three to five line abstract.</p>
-  <span class="links">
-    <a href="assets/pdf/paper-slug.pdf">[PDF]</a>
-    <a href="#">[BibTeX]</a>
-    <a href="#">[SSRN]</a>
-  </span>
-</div>
-```
-
-### A coursework entry — paste into `research.html`, under `Coursework`
+Paste into `research.html`, in the list under `Completed` or `Work in progress`.
+When a paper is finished, move its `<li>` from the second list to the first.
 
 ```html
-<div class="paper">
-  <span class="title">Title here</span>
-  <span class="meta">Coursework — ECON 301, Fulbright University Vietnam · 2025</span>
-  <p class="abstract">Short abstract.</p>
-  <span class="links"><a href="assets/pdf/coursework-slug.pdf">[PDF]</a></span>
-</div>
-```
-
-### A WIP entry — paste into `wip.html`
-
-```html
-<div class="paper">
-  <span class="title">Project title</span>
-  <p class="status">Draft — last updated 2026-MM.</p>
-  <p class="abstract">Short description.</p>
-  <span class="links">
-    <a href="mailto:thang.c.ngn@gmail.com?subject=Draft%20request">[request draft]</a>
-  </span>
-</div>
-```
-
-### An investment memo — paste into `notes.html`, under the right category
-
-```html
-<div class="note">
-  <span class="meta">2026-MM</span>
-  <div><span class="title">Memo title</span> — <span class="blurb">one-line summary</span>
-    <a href="mailto:thang.nguyen@ochnaresearch.work?subject=Memo%20request%20%E2%80%94%20Title">[request]</a>
+<li id="paper-slug">
+  <div>
+    <h3>Title here</h3>
+    <p class="by">With Coauthor</p>
+    <p>Three to five line abstract.</p>
   </div>
-</div>
+  <div class="side">Coursework for Course Name, spring 2026<br><a href="assets/pdf/paper-slug.pdf">Paper</a></div>
+</li>
 ```
 
-### A blog post (Markdown, with math support)
+If there is no public PDF, use a request link instead:
 
-The easiest way: write the post in Markdown and let the site render it.
-
-1. Save the file as `blog/posts/YYYY-MM-DD-slug.md`. The date prefix matters — it's parsed for the post date.
-2. Write standard Markdown. The first `# Heading` becomes the post title.
-3. For math, use KaTeX delimiters:
-   - Inline: `$y_t = \rho y_{t-1} + \varepsilon_t$`
-   - Display: `$$ \mathbb{E}[M_{t+1} R_{t+1}] = 1 $$`
-4. Add one line to the `<ol class="post-list">` in `blog/index.html`:
-   ```html
-   <li>
-     <span class="date">YYYY-MM-DD</span>
-     <span><a href="post.html?p=YYYY-MM-DD-slug">Title</a> — <span class="status">one-line dek.</span></span>
-   </li>
-   ```
-
-The file `blog/post.html` is a generic renderer — it takes `?p=slug`, fetches `posts/slug.md`, runs Markdown + KaTeX in the browser. You never edit `post.html`.
-
-(Plain-HTML posts like `blog/2026-04-30-hello.html` still work; just link to them directly.)
-3. Add a line to the `<ol class="post-list">` in `blog/index.html`.
+```html
+<a href="mailto:thang.c.ngn@gmail.com?subject=Paper%20request">Request the paper</a>
+```
 
 ## Customization
 
 - Colors and fonts live in `:root` at the top of `assets/css/site.css`.
-- The body font chain starts with Latin Modern Roman; if you ever want to self-host
-  LMR, drop the woff2 files into `assets/fonts/` and add an `@font-face` rule
-  pointing to them — the chain already names `Latin Modern Roman` first, so
-  it'll be picked up automatically.
-- Headshot: place a square JPEG at `assets/img/headshot.jpg` (≥400×400). It
-  appears only on the home page; if missing, the page hides the image gracefully.
+- The two Han and math fonts are subsets that hold only the characters used on the
+  home page. A new character needs a new subset, or it falls back to a system font.
+- Portrait: `assets/img/portrait.jpg`, 4:5. The original is `assets/img/headshot.jpg`.
