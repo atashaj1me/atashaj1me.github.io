@@ -428,9 +428,10 @@ math { font-family: "STIX Two Math Subset", "STIX Two Math", math; font-size: 1.
 .home .rack h3 { font-family: var(--font-serif); font-size: 1.15rem; line-height: 1.3; padding-top: 1rem; }
 .shelves { display: flex; flex-wrap: wrap; row-gap: 1.25rem; }
 .shelves section { flex: 1 1 auto; max-width: 100%; }
-.spines { display: flex; align-items: flex-end; gap: 2px; box-sizing: border-box; min-height: 214px; padding: 16px 7px 0; border-bottom: 10px solid var(--pine); }
-.spines button { flex: 0 1 32px; min-width: 0; position: relative; display: flex; align-items: center; justify-content: center; padding: 20px 0 8px; border: 0; background: var(--c); color: var(--ink); font: 600 0.8rem var(--font-sans); cursor: pointer; transition: transform 0.35s ease-out, opacity 0.35s; }
-.spines .article { flex-basis: 24px; }
+.spines { display: flex; align-items: flex-end; gap: 2px; box-sizing: border-box; min-height: 226px; padding: 16px 7px 0; border-bottom: 10px solid var(--pine); }
+.spines button { flex: 0 1 33px; min-width: 0; position: relative; display: flex; align-items: center; justify-content: center; padding: 18px 0 28px; border: 0; background: var(--c); color: var(--ink); font: 600 0.8rem var(--font-sans); cursor: pointer; transition: transform 0.35s ease-out, opacity 0.35s; }
+.spines .article { flex-basis: 29px; }
+.spines b { position: absolute; inset: auto 0 7px; font-size: 0.7rem; font-weight: 400; letter-spacing: -0.02em; text-align: center; }
 .spines button::before { content: ""; position: absolute; inset: 7px 0 auto; height: 4px; border-block: 1px solid; opacity: 0.45; }
 .spines .article::before { content: none; }
 .spines .light { color: #fff; }
@@ -583,6 +584,9 @@ math { font-family: "STIX Two Math Subset", "STIX Two Math", math; font-size: 1.
   body { background: #fff; color: #000; }
   a { color: #000; text-decoration: none; }
   .wrap { max-width: 100%; padding: 0; }
+}
+@media (max-width: 360px) {
+  .spines .plant { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .books button, .plant path, .spines button { transition: none; }

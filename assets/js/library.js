@@ -31,13 +31,13 @@
         book.style.cssText = `--c: var(--${color}); min-height: ${HEIGHTS[k % HEIGHTS.length]}px`;
         book.classList.toggle('light', ['pine', 'green', 'crimson'].includes(color));
         book.setAttribute('aria-label', item.textContent);
-        book.append(make('span', '', name));
+        book.append(make('span', '', name), make('b', '', item.textContent.match(/\((\d{4})/)[1])); // the year, at the foot of the spine
         book.addEventListener('click', () => read(book));
         books.push(Object.assign(book, { item, scholar, paper: item.dataset.in }));
         row.append(book);
       });
       // Wide enough for its books and its label, so that the shelves wrap on a phone.
-      group.style.flexBasis = Math.max(140, 16 + [...row.children].reduce((sum, b) => sum + (b.className.includes('article') ? 26 : 34), 0)) + 'px';
+      group.style.flexBasis = Math.max(140, 16 + [...row.children].reduce((sum, b) => sum + (b.className.includes('article') ? 31 : 35), 0)) + 'px';
       group.append(row);
       if (subject) group.append(make('h4', '', subject.textContent));
       shelves.append(group);
