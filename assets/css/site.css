@@ -287,7 +287,7 @@ math { font-family: "STIX Two Math Subset", "STIX Two Math", math; font-size: 1.
 .home .covers + h2 { margin-top: 2.5rem; }
 .covers, .rows { list-style: none; margin: 0; padding: 0; }
 .covers li, .rows li { margin: 0; }
-.covers a, .covers label, .rows a { color: var(--ink); text-decoration: none; }
+.covers a, .rows a { color: var(--ink); text-decoration: none; }
 .covers strong, .rows strong { font-weight: 600; line-height: 1.3; }
 .covers a:hover strong, .rows a:hover strong { color: var(--crimson); }
 .covers span, .rows span { font-family: var(--font-sans); font-size: 0.9rem; color: var(--meta); }
@@ -415,17 +415,13 @@ math { font-family: "STIX Two Math Subset", "STIX Two Math", math; font-size: 1.
 
 /* ----- Homepage library ----- */
 #library { margin-top: 1.5rem; font-family: var(--font-sans); font-size: 0.95rem; }
-.scholars label { cursor: pointer; border-bottom: 4px solid transparent; padding-bottom: 0.6rem; }
-.scholars label:hover strong { color: var(--crimson); }
-.scholars label:has(:checked) { border-color: var(--crimson); }
-.scholars label:has(:focus-visible) { outline: 3px solid var(--crimson); outline-offset: 2px; }
-.scholars input { position: absolute; opacity: 0; pointer-events: none; }
+.scholars button { display: flex; flex-direction: column; justify-content: flex-start; padding: 0 0 0.6rem; border: 0; border-bottom: 4px solid transparent; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.scholars button:hover strong { color: var(--crimson); }
+.scholars button[aria-pressed="true"] { border-color: var(--crimson); }
 .scholars strong { display: block; font-family: var(--font-serif); }
 .scholars span { display: block; line-height: 1.4; }
-#library .controls { margin-top: 1.5rem; }
-#library legend { position: static; width: auto; height: auto; clip-path: none; margin-bottom: 0.5rem; font-weight: 600; }
-.rack { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 0.75rem 2rem; margin-top: 1.75rem; }
-.home .rack h3 { font-family: var(--font-serif); font-size: 1.15rem; line-height: 1.3; padding-top: 1rem; }
+.rack { margin-top: 2rem; }
+.home .rack h3 { font-family: var(--font-serif); font-size: 1.15rem; line-height: 1.3; margin: 0; }
 .shelves { display: flex; flex-wrap: wrap; row-gap: 1.25rem; }
 .shelves section { flex: 1 1 auto; max-width: 100%; }
 .spines { display: flex; align-items: flex-end; gap: 2px; box-sizing: border-box; min-height: 226px; padding: 16px 7px 0; border-bottom: 10px solid var(--pine); }
@@ -437,6 +433,11 @@ math { font-family: "STIX Two Math Subset", "STIX Two Math", math; font-size: 1.
 .spines .light { color: #fff; }
 .spines span { writing-mode: vertical-rl; text-orientation: sideways; white-space: nowrap; line-height: 1.15; }
 .spines .plant { width: 60px; margin-left: auto; }
+.spines .mine { flex: 0 1 112px; flex-direction: column; justify-content: flex-start; gap: 0.5rem; height: 158px; margin-right: 4px; padding: 7px; border: 1px solid var(--pine); border-left-width: 6px; background: #fff; }
+.spines .mine::before { content: none; }
+.spines .mine svg { width: 100%; }
+.spines .mine strong { font-family: var(--font-serif); font-size: 0.9rem; line-height: 1.2; }
+.spines .mine[aria-pressed="true"] { border-color: var(--crimson); }
 .spines .back { opacity: 0.22; }
 .spines .up { transform: translateY(-8px); }
 .spines button:hover { transform: translateY(-5px); opacity: 1; }
@@ -524,8 +525,7 @@ math { font-family: "STIX Two Math Subset", "STIX Two Math", math; font-size: 1.
 }
 @media (max-width: 820px) {
   .covers { grid-auto-flow: row; gap: 1.1rem; }
-  .rack { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .covers a, .covers label { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); column-gap: 1rem; align-content: center; }
+  .covers a, .covers button { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); column-gap: 1rem; align-content: center; }
   .covers svg { grid-row: 1 / 3; margin: 0; }
   .covers strong { align-self: end; }
   .rows a { flex-wrap: wrap; gap: 0 1.5rem; }
