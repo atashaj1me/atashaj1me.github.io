@@ -20,6 +20,7 @@
   };
   const choose = (name, value) => { document.querySelector(`input[name="${name}"][value="${value}"]`).checked = true; };
   const text = (x, y, s, more = '') => `<text x="${x}" y="${y}" ${more}>${s}</text>`;
+  const middle = 'text-anchor="middle"';
   const percent = (v, digits = 2) => (v < 0 ? '−' : '') + Math.abs(v * 100).toFixed(digits) + '%';
   // An arrow from (x1, y1) to (x2, y2), bent sideways by a share of its length.
   const arrow = (x1, y1, x2, y2, color, width = 2, bend = 0) => {
@@ -99,11 +100,30 @@
   };
   // Renters free to buy who buy within a year (Section 5, Figure 5). The level of house prices moves only
   // the size of the house that they get for the same money, one for one (Proposition 3.3).
+  // Why they buy or wait: a year in a home worth 100, the two sides of condition (89).
+  const drawCosts = bust => {
+    const svg = $('own-rent'), W = svg.clientWidth, wide = W > 520, w = wide ? (W - 28) / 2 : W;
+    if (!W) return;
+    svg.style.height = `${wide ? 172 : 358}px`;
+    svg.innerHTML = [['In a normal year', ECONOMY.normal, 'Rising prices pay most of the interest.', 'Owning costs less: buy'], ['In the bust', ECONOMY.bust, 'Falling prices are added to the bill.', 'Renting costs less: wait']].map(([title, e, why, verdict], n) => {
+      const left = wide ? n * (w + 28) : 0, top = wide ? 0 : n * 186, bars = left + 78, unit = (w - 118) / 8, on = bust === (n === 1);
+      const repairs = 100 * DEPRECIATION, own = 100 * owning(e), rent = 100 * renting(e), rest = own - repairs, gain = Math.max(0, 100 * (1 - DEPRECIATION) * Math.exp(-e.real) * (Math.exp(e.house - e.inflation) - 1));
+      const bar = (from, size, y, color, more = '') => `<rect x="${bars + from * unit}" y="${top + y}" width="${size * unit}" height="26" fill="var(--${color})" ${more}/>`;
+      return `<rect x="${left}" y="${top}" width="${w}" height="4" fill="var(--${on ? 'pine' : 'rule'})"/>` + (on ? `<rect x="${left}" y="${top + 4}" width="${w}" height="168" fill="var(--leaf)" fill-opacity=".45"/>` : '') +
+        text(left + 8, top + 25, title + (on ? ' (shown now)' : ''), 'class="strong"') +
+        person(left + 19, top + 65) + text(left + 38, top + 58, 'Rent') + bar(0, rent, 40, 'green') + text(bars + rent * unit + 6, top + 58, rent.toFixed(1), 'class="strong"') +
+        house(left + 19, top + 74, 24, 28, 'green', true) + text(left + 38, top + 94, 'Own') + bar(0, repairs, 76, 'mint') + bar(repairs, rest, 76, n ? 'crimson' : 'meta') +
+        text(bars + repairs * unit / 2, top + 93, 'repairs', `${middle} class="tiny"`) + (n ? text(bars + (repairs + rest / 2) * unit, top + 93, 'price fall', `${middle} class="tiny light"`) : bar(own, gain, 76, 'none', 'style="fill:none" stroke="var(--green)" stroke-width="1.5" stroke-dasharray="4 3"')) +
+        text(bars + (own + (n ? 0 : gain)) * unit + 6, top + 94, own.toFixed(1), 'class="strong"') +
+        text(left + 8, top + 126, why) + `<rect x="${left + 8}" y="${top + 136}" width="${w - 16}" height="27" fill="var(--${n ? 'crimson' : 'green'})"/>` + text(left + w / 2, top + 154, verdict, `${middle} class="strong light"`);
+    }).join('');
+  };
   const drawRenters = value => {
     const expect = chosen('bust'), buy = value === 100 ? 15 : expect === 'over' ? 62 : 0, size = 100 / value;
+    drawCosts(value < 100 && expect !== 'over');
     $('renters-why').textContent = value === 100 ? 'A normal year: some renters have saved enough, and buy.'
       : expect === 'over' ? 'Owning is cheaper than renting again, and many of those who waited come back at once.'
-        : 'Houses are cheaper, yet nobody buys. While the bust goes on, owning costs more than renting.';
+        : 'Houses are cheaper, yet nobody buys. A buyer would also pay for the next fall in prices, so renting costs less.';
     $('buyers').innerHTML = `${hundred([[buy, 'green']], `${buy} of 100`)}<p><b>${buy}</b> buy within a year</p>`;
     $('same-money-out').innerHTML = `<b>${size.toFixed(1)}</b> times the house for the same money`;
     const svg = $('same-money'), W = svg.clientWidth, H = svg.clientHeight, side = Math.min(74, W * 0.32);
@@ -179,7 +199,6 @@
   new ResizeObserver(drawHousing).observe(flood);
 
   // The theory in four pictures.
-  const middle = 'text-anchor="middle"';
   const sea = (y, W, H) => `<rect y="${y}" width="${W}" height="${Math.max(0, H - y)}" fill="var(--leaf)" fill-opacity=".4"/><line x2="${W}" y1="${y}" y2="${y}" stroke="var(--green)" stroke-width="2"/>`;
 
   // 1. The two bills (Proposition 4.1), in months of income. A column of coins is a year.

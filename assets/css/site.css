@@ -337,6 +337,7 @@ math { font-family: "STIX Two Math Subset", "STIX Two Math", math; font-size: 1.
 .marked div { border-top: 4px solid var(--rule); padding-top: 0.6rem; }
 .marked .on { border-color: var(--pine); }
 #deep, #renters-why { min-height: 1.5rem; }
+#own-rent { height: 172px; margin: 0.25rem 0 1.5rem; }
 #same-money { height: 122px; }
 #waiting { height: 226px; margin-bottom: 0.75rem; }
 #expect { min-height: 3.2rem; margin-bottom: 1rem; }
